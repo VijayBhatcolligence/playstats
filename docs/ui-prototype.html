@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayStats — UI Design Prototype</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --sp: #F59E0B;
+      --sp2: #D97706;
+      --sp-bg: rgba(245,158,11,0.09);
+      --sp-border: rgba(245,158,11,0.22);
+    }
+
+    body {
+      background: #050810;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─────────── LAYOUT ─────────── */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* ─────────── PHONE AREA ─────────── */
+    .phone-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      background: radial-gradient(ellipse at 50% 40%, #0d1b2e 0%, #050810 70%);
+    }
+
+    .phone {
+      width: 393px;
+      height: 852px;
+      background: #111827;
+      border-radius: 48px;
+      border: 7px solid #1f2937;
+      box-shadow: 0 0 0 1px #374151, 0 40px 120px rgba(0,0,0,0.8), inset 0 1px 0 #2d3748;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* notch */
+    .notch {
+      width: 120px; height: 34px;
+      background: #111827;
+      border-radius: 0 0 20px 20px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+
+    /* ─────────── APP HEADER ─────────── */
+    .app-header {
+      background: #111827;
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid #1f2937;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .app-logo {
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #111;
+      cursor: pointer;
+    }
+
+    /* Sport switcher */
+    .sport-switcher {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .sport-switcher::-webkit-scrollbar { display: none; }
+    #tournamentPills::-webkit-scrollbar { display: none; }
+    .sport-pill {
+      flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      background: #1f2937;
+      color: #6b7280;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .sport-pill.active {
+      background: var(--sp-bg);
+      border-color: var(--sp-border);
+      color: var(--sp);
+    }
+
+    /* ─────────── DASHBOARD ─────────── */
+    .dashboard { padding: 14px; }
+
+    /* Hero */
+    .hero {
+      border-radius: 18px;
+      background: linear-gradient(135deg, #141e30, #1a2540);
+      border: 1px solid var(--sp-border);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 110px; height: 110px;
+      background: var(--sp);
+      opacity: 0.06;
+      border-radius: 50%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -20px; right: 60px;
+      width: 70px; height: 70px;
+      background: var(--sp);
+      opacity: 0.04;
+      border-radius: 50%;
+    }
+    .hero-left { display: flex; align-items: center; gap: 12px; }
+    .hero-avatar {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: #111;
+      flex-shrink: 0;
+    }
+    .hero-name { font-size: 16px; font-weight: 700; color: #fff; }
+    .hero-handle { font-size: 12px; color: #6b7280; }
+    .hero-sport-tag {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--sp-bg);
+      border: 1px solid var(--sp-border);
+      color: var(--sp);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .hero-btn {
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      color: #111;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .hero-btn:active { transform: scale(0.95); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #1a2235;
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      border: 1px solid #1f2937;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--sp);
+      line-height: 1;
+    }
+    .stat-label { font-size: 10.5px; color: #6b7280; margin-top: 4px; }
+
+    /* Match tabs */
+    .match-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .match-tab {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: #1f2937;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .match-tab.active {
+      background: var(--sp);
+      color: #111;
+      font-weight: 700;
+    }
+
+    /* Match card */
+    .match-card {
+      background: #1a2235;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #1f2937;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .card-tournament { font-size: 11px; color: #6b7280; }
+    .card-stage { font-size: 12px; font-weight: 600; color: #d1d5db; margin-top: 2px; }
+    .badge-live {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      animation: blink 2s ease infinite;
+    }
+    .badge-upcoming {
+      background: #1f2937;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid #374151;
+    }
+    .badge-ft {
+      background: #064e3b;
+      color: #6ee7b7;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.55} }
+
+    /* cricket scorecard */
+    .cricket-board {
+      background: rgba(0,0,0,0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+    }
+    .team-name { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+    .team-batting { color: var(--sp); }
+    .team-score { font-size: 14px; font-weight: 700; color: #fff; }
+    .divider { height: 1px; background: #374151; margin: 5px 0; }
+    .live-note {
+      text-align: center;
+      font-size: 11px;
+      color: #fbbf24;
+      background: rgba(251,191,36,0.08);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 8px;
+    }
+
+    /* sets score (volleyball/badminton) */
+    .sets-board {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+    }
+    .sets-team { font-size: 13px; font-weight: 600; color: #e5e7eb; max-width: 90px; }
+    .sets-score-big { font-size: 26px; font-weight: 900; color: #fff; text-align: center; }
+    .sets-sub { font-size: 10.5px; color: #6b7280; text-align: center; margin-top: 2px; }
+    .sets-result { font-size: 11px; color: #6ee7b7; text-align: center; margin-top: 2px; }
+
+    /* vs layout (upcoming) */
+    .vs-board {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+    }
+    .vs-team { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+    .vs-text { font-size: 11px; color: #4b5563; font-weight: 700; }
+
+    .card-meta {
+      font-size: 11px;
+      color: #4b5563;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1f2937;
+    }
+    .card-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--sp-border);
+      background: var(--sp-bg);
+      color: var(--sp);
+      transition: all 0.2s;
+    }
+    .card-btn:hover { opacity: 0.85; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #374151;
+    }
+    .empty-icon { font-size: 44px; margin-bottom: 10px; }
+    .empty-text { font-size: 14px; }
+
+    /* spacer for fab */
+    .fab-spacer { height: 100px; }
+
+    /* ─────────── FAB ─────────── */
+    .fab {
+      position: absolute;
+      bottom: 86px;
+      right: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      color: #111;
+      font-size: 26px;
+      font-weight: 900;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 24px var(--sp-bg), 0 2px 8px rgba(0,0,0,0.4);
+      z-index: 15;
+      transition: transform 0.15s;
+    }
+    .fab:active { transform: scale(0.92); }
+
+    /* ─────────── OVERLAY ─────────── */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(3px);
+      z-index: 30;
+      display: none;
+    }
+    .overlay.open { display: block; }
+
+    /* ─────────── SLIDE PANEL ─────────── */
+    .slide-panel {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: #111827;
+      border-radius: 24px 24px 0 0;
+      padding: 10px 18px 28px;
+      z-index: 40;
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.32,0,0.67,1);
+      max-height: 92%;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .slide-panel::-webkit-scrollbar { display: none; }
+    .slide-panel.open { transform: translateY(0); }
+
+    .drag-pill {
+      width: 38px; height: 4px;
+      background: #374151;
+      border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+    .panel-title {
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--sp);
+      margin-bottom: 16px;
+    }
+
+    /* Step indicator */
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+    .step-dot {
+      height: 6px;
+      border-radius: 3px;
+      background: #1f2937;
+      transition: all 0.25s;
+      width: 6px;
+    }
+    .step-dot.done { background: var(--sp); opacity: 0.4; width: 6px; }
+    .step-dot.active { background: var(--sp); width: 22px; }
+
+    /* Form elements */
+    .f-group { margin-bottom: 14px; }
+    .f-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 7px;
+    }
+    .f-input {
+      width: 100%;
+      background: #1a2235;
+      border: 1.5px solid #1f2937;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .f-input:focus { border-color: var(--sp); }
+    .f-select {
+      width: 100%;
+      background: #1a2235;
+      border: 1.5px solid #1f2937;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    /* Event type cards */
+    .evt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .evt-card {
+      border: 2px solid #1f2937;
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #1a2235;
+    }
+    .evt-card.selected {
+      border-color: var(--sp);
+      background: var(--sp-bg);
+    }
+    .evt-icon { font-size: 30px; margin-bottom: 8px; display: block; }
+    .evt-name { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+    .evt-desc { font-size: 11px; color: #6b7280; margin-top: 4px; line-height: 1.4; }
+
+    .f-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #3b82f6;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin: 16px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e3a5f;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      border: none;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      background: transparent;
+      border: 1.5px solid #1f2937;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: border-color 0.2s;
+    }
+    .btn-secondary:hover { border-color: #374151; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 90px;
+      left: 14px; right: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      z-index: 50;
+      background: var(--sp-bg);
+      border: 1px solid var(--sp-border);
+      color: var(--sp);
+      animation: slideUp 0.3s ease;
+      pointer-events: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ─────────── BOTTOM NAV ─────────── */
+    .bottom-nav {
+      display: flex;
+      background: #111827;
+      border-top: 1px solid #1f2937;
+      padding: 8px 0 20px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 0;
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--sp); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--sp);
+      margin-top: 1px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .nav-item.active .nav-dot { opacity: 1; }
+
+    /* ─────────── PAGE SCREENS ─────────── */
+    .page-screen { padding: 14px; }
+
+    /* ─────────── SECTION LABELS ─────────── */
+    .section-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #e5e7eb;
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-label-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin: 14px 0 8px;
+    }
+
+    /* ─────────── TOURNAMENT CARD ─────────── */
+    .t-card {
+      background: #1a2235;
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      border-left: 3px solid var(--sp);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .t-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .t-card-meta { font-size: 11px; color: #6b7280; margin-bottom: 3px; }
+    .t-card-name { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+    .t-card-info { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .t-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1f2937;
+    }
+    .t-progress-bar {
+      height: 4px;
+      background: #1f2937;
+      border-radius: 2px;
+      margin-top: 4px;
+    }
+    .t-progress-fill {
+      height: 4px;
+      background: var(--sp);
+      border-radius: 2px;
+    }
+
+    /* ─────────── SPORT THEME TRANSITIONS ─────────── */
+    .app-header, .hero, .stat-card, .match-card,
+    .sport-pill.active, .match-tab.active,
+    .hero-sport-tag, .card-btn, .fab, .btn-primary,
+    .evt-card.selected, .panel-title {
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    /* ─────────── AUTH ─────────── */
+    #authOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: #050810;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #authOverlay::-webkit-scrollbar { display: none; }
+
+    .auth-screen {
+      min-height: 100%;
+      flex-direction: column;
+      justify-content: center;
+      padding: 32px 22px 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-logo {
+      font-size: 26px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--sp), var(--sp2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .auth-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .auth-sub {
+      font-size: 13px;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .auth-link {
+      font-size: 13px;
+      color: var(--sp);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .auth-divider-line { flex: 1; height: 1px; background: #1f2937; }
+    .auth-divider-text { font-size: 11px; color: #4b5563; }
+
+    .f-input-wrap { position: relative; }
+    .f-input-wrap .f-input { padding-right: 44px; }
+    .f-eye {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 15px;
+      background: none;
+      border: none;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* OTP boxes */
+    .otp-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 22px 0 18px;
+    }
+    .otp-box {
+      width: 42px;
+      height: 52px;
+      border-radius: 12px;
+      border: 1.5px solid #1f2937;
+      background: #1a2235;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+      caret-color: var(--sp);
+    }
+    .otp-box:focus { border-color: var(--sp); }
+    .otp-box.filled { border-color: var(--sp); background: var(--sp-bg); }
+
+    /* ─────────── TOURNAMENT DETAIL ─────────── */
+    #tournamentDetailScreen {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      background: #111827;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .detail-header {
+      background: #111827;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .detail-back {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #1f2937;
+      border: none;
+      color: #e5e7eb;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .detail-title {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .detail-menu-wrap { position: relative; flex-shrink: 0; }
+    .detail-menu-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #1f2937;
+      border: none;
+      color: #e5e7eb;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .detail-dropdown {
+      position: absolute;
+      top: 44px; right: 0;
+      background: #1a2235;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      min-width: 170px;
+      z-index: 60;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .detail-dropdown.open { display: block; }
+    .detail-dd-item {
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e5e7eb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #1f2937;
+      transition: background 0.15s;
+    }
+    .detail-dd-item:last-child { border-bottom: none; }
+    .detail-dd-item:hover { background: #243050; }
+    .detail-dd-item.danger { color: #ef4444; }
+    #detailBody {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 14px;
+    }
+    #detailBody::-webkit-scrollbar { display: none; }
+
+    /* Team card in detail */
+    .team-card {
+      background: #1a2235;
+      border-radius: 14px;
+      border: 1px solid #1f2937;
+      border-left: 3px solid var(--sp);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .team-card:hover { background: #1e2a40; }
+    .team-card-name { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+    .team-card-sub { font-size: 11px; color: #6b7280; margin-top: 3px; }
+
+    /* Player item */
+    .player-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #1f2937;
+    }
+    .player-item:last-child { border-bottom: none; }
+    .player-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--sp-bg);
+      border: 1px solid var(--sp-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--sp);
+      flex-shrink: 0;
+    }
+    .player-name { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+    .player-jersey { font-size: 11px; color: #6b7280; }
+
+    /* ─────────── RESPONSIVE ─────────── */
+    @media (max-width: 460px) {
+      .phone-area { padding: 8px; }
+    }
+    @media (max-width: 460px) {
+      .phone { width: 100%; border-radius: 0; border: none; height: 100%; }
+    }
+
+    /* ─────────── DETAIL TABS ─────────── */
+    .detail-tabs {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 14px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      flex-shrink: 0;
+    }
+    .detail-tabs::-webkit-scrollbar { display: none; }
+    .detail-tab {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .detail-tab.active { color: var(--sp); border-bottom-color: var(--sp); }
+
+    /* ─────────── MATCH SLOT ─────────── */
+    .match-slot {
+      background: #1a2235;
+      border-radius: 14px;
+      border: 1px solid #1f2937;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .match-slot:hover { background: #1e2a40; }
+    .match-slot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .match-slot-round { font-size: 10px; font-weight: 700; color: var(--sp); text-transform: uppercase; letter-spacing: 0.5px; }
+    .match-slot-teams { display: flex; align-items: center; justify-content: space-between; }
+    .match-slot-team { font-size: 13px; font-weight: 700; color: #e5e7eb; flex: 1; }
+    .match-slot-team.right { text-align: right; }
+    .match-slot-vs { font-size: 11px; color: #4b5563; font-weight: 700; padding: 0 10px; }
+    .match-slot-score { font-size: 18px; font-weight: 900; color: #fff; padding: 0 8px; text-align: center; flex-shrink: 0; }
+    .match-slot-info { font-size: 11px; color: #4b5563; margin-top: 8px; padding-top: 7px; border-top: 1px solid #1f2937; }
+
+    /* ─────────── BRACKET ─────────── */
+    .bracket-wrap { overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .bracket-wrap::-webkit-scrollbar { display: none; }
+    .bracket-rounds { display: flex; gap: 12px; min-width: max-content; }
+    .bracket-round-col { display: flex; flex-direction: column; gap: 8px; min-width: 130px; }
+    .bracket-round-label { font-size: 10px; font-weight: 800; color: var(--sp); text-transform: uppercase; letter-spacing: 0.7px; text-align: center; margin-bottom: 4px; }
+    .bracket-match { background: #1a2235; border: 1px solid #1f2937; border-radius: 10px; padding: 8px 10px; cursor: pointer; transition: background 0.15s; }
+    .bracket-match:hover { background: #1e2a40; }
+    .bracket-team { font-size: 11px; font-weight: 600; color: #9ca3af; padding: 4px 0; border-bottom: 1px solid #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 116px; display: flex; justify-content: space-between; }
+    .bracket-team:last-child { border-bottom: none; }
+    .bracket-team.winner { color: var(--sp); }
+    .bracket-team.tbd { color: #374151; font-style: italic; }
+    .bracket-team-score { font-weight: 800; color: #fff; font-size: 11px; margin-left: 4px; flex-shrink: 0; }
+
+    /* ─────────── POINTS TABLE ─────────── */
+    .pts-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .pts-table th { color: #6b7280; font-weight: 700; text-align: center; padding: 7px 4px; border-bottom: 1px solid #1f2937; }
+    .pts-table th:first-child { text-align: left; padding-left: 0; }
+    .pts-table td { color: #e5e7eb; text-align: center; padding: 8px 4px; border-bottom: 1px solid #1a2235; }
+    .pts-table td:first-child { text-align: left; font-weight: 600; font-size: 12px; }
+    .pts-table tr:last-child td { border-bottom: none; }
+    .pts-col { color: var(--sp) !important; font-weight: 800 !important; font-size: 13px !important; }
+    .pts-qualify-row td { background: rgba(110,231,183,0.05); }
+
+    /* ─────────── SCORE ENTRY ─────────── */
+    .score-entry-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .score-entry-team { flex: 1; font-size: 12px; font-weight: 700; color: #e5e7eb; }
+    .score-entry-input { width: 58px; background: #1a2235; border: 1.5px solid #1f2937; border-radius: 10px; padding: 8px; color: #fff; font-size: 18px; font-weight: 800; text-align: center; outline: none; transition: border-color 0.2s; }
+    .score-entry-input:focus { border-color: var(--sp); }
+    .score-sep { font-size: 16px; color: #4b5563; font-weight: 700; }
+
+    /* ─────────── ADMIN CHIP ─────────── */
+    .admin-chip { display: flex; align-items: center; justify-content: space-between; background: #1a2235; border-radius: 12px; border: 1px solid #1f2937; padding: 10px 14px; margin-bottom: 8px; }
+    .admin-chip-name { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+    .admin-chip-phone { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .admin-chip-remove { font-size: 16px; color: #ef4444; background: none; border: none; cursor: pointer; padding: 2px 6px; }
+
+    /* ─────────── FORMAT CARD ─────────── */
+    .format-card { border: 2px solid #1f2937; border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; background: #1a2235; display: flex; align-items: flex-start; gap: 12px; }
+    .format-card.selected { border-color: var(--sp); background: var(--sp-bg); }
+    .format-icon { font-size: 24px; flex-shrink: 0; line-height: 1.2; }
+    .format-name { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+    .format-desc { font-size: 11px; color: #6b7280; margin-top: 3px; line-height: 1.4; }
+
+    /* ─────────── INFO STRIP ─────────── */
+    .info-strip {
+      background: #0d1520;
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid #1f2937;
+      flex-shrink: 0;
+    }
+    .info-strip-row { display: flex; align-items: center; justify-content: space-between; }
+    .info-strip-format { font-size: 11px; color: #9ca3af; font-weight: 600; }
+    .info-strip-meta { font-size: 11px; color: #4b5563; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .info-strip-progress { margin-top: 7px; }
+
+    /* ─────────── ROUND GROUP ─────────── */
+    .round-group-header { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #1f2937; }
+    .round-group-label { font-size: 10px; font-weight: 800; color: var(--sp); text-transform: uppercase; letter-spacing: 0.7px; }
+    .round-group-count { font-size: 10px; color: #4b5563; }
+
+    /* ─────────── PREVIEW MATCH ─────────── */
+    .preview-match { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #1f2937; }
+    .preview-match:last-child { border-bottom: none; }
+    .preview-match-teams { font-size: 12px; font-weight: 600; color: #e5e7eb; }
+    .preview-match-round { font-size: 10px; font-weight: 700; color: var(--sp); background: var(--sp-bg); padding: 2px 7px; border-radius: 8px; }
+
+    /* ─────────── LOCK BANNER ─────────── */
+    .lock-banner { display: flex; align-items: center; gap: 8px; background: rgba(110,231,183,0.07); border: 1px solid rgba(110,231,183,0.2); border-radius: 10px; padding: 8px 12px; font-size: 11px; color: #6ee7b7; font-weight: 600; }
+
+    /* ─────────── EMPTY MATCHES ─────────── */
+    .match-create-option { background: #1a2235; border: 1.5px dashed #374151; border-radius: 16px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 12px; }
+    .match-create-option:hover { border-color: var(--sp); background: var(--sp-bg); }
+    .match-create-option-icon { font-size: 30px; margin-bottom: 8px; }
+    .match-create-option-name { font-size: 14px; font-weight: 700; color: #e5e7eb; }
+    .match-create-option-desc { font-size: 11px; color: #6b7280; margin-top: 4px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── PHONE ── -->
+  <main class="phone-area">
+    <div class="phone" id="phone">
+      <div class="notch"></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>●●● 5G</span>
+      </div>
+
+      <div class="screen" id="screen">
+
+        <!-- ══ AUTH OVERLAY ══ -->
+        <div id="authOverlay">
+
+          <!-- Background art -->
+          <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;">
+            <div style="position:absolute;top:-40px;right:-40px;width:240px;height:240px;background:var(--sp);opacity:0.07;border-radius:50%;filter:blur(70px);"></div>
+            <div style="position:absolute;bottom:100px;left:-40px;width:200px;height:200px;background:#3b82f6;opacity:0.05;border-radius:50%;filter:blur(55px);"></div>
+            <div style="position:absolute;top:60px;right:-18px;font-size:150px;opacity:0.045;line-height:1;user-select:none;transform:rotate(18deg);">🏏</div>
+            <div style="position:absolute;bottom:130px;left:-20px;font-size:120px;opacity:0.04;line-height:1;user-select:none;">🏐</div>
+            <div style="position:absolute;top:52%;left:58%;font-size:90px;opacity:0.035;line-height:1;user-select:none;transform:rotate(-12deg);">🏸</div>
+          </div>
+
+          <!-- ── SIGN IN ── -->
+          <div id="authSignin" class="auth-screen" style="display:flex;">
+            <div style="text-align:center;margin-bottom:28px;">
+              <div class="auth-logo">PlayStats</div>
+              <div class="auth-title">Welcome Back</div>
+              <div class="auth-sub">Sign in to continue</div>
+            </div>
+
+            <div class="f-group">
+              <label class="f-label">Mobile Number</label>
+              <input class="f-input" id="siMobile" type="tel" placeholder="+91 98765 43210" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Password</label>
+              <div class="f-input-wrap">
+                <input class="f-input" id="siPassword" type="password" placeholder="Enter your password" />
+                <button class="f-eye" onclick="togglePass('siPassword',this)">👁</button>
+              </div>
+            </div>
+
+            <div style="text-align:right;margin:-6px 0 18px;">
+              <span class="auth-link" style="font-size:12px;" onclick="showAuth('forgot')">Forgot Password?</span>
+            </div>
+
+            <button class="btn-primary" onclick="doSignIn()">Sign In</button>
+
+            <div class="auth-divider">
+              <div class="auth-divider-line"></div>
+              <span class="auth-divider-text">OR</span>
+              <div class="auth-divider-line"></div>
+            </div>
+
+            <div style="text-align:center;font-size:13px;color:#6b7280;">
+              New to PlayStats? <span class="auth-link" onclick="showAuth('signup')">Sign Up</span>
+            </div>
+          </div>
+
+          <!-- ── SIGN UP ── -->
+          <div id="authSignup" class="auth-screen" style="display:none;">
+            <div style="text-align:center;margin-bottom:24px;">
+              <div class="auth-logo">PlayStats</div>
+              <div class="auth-title">Join PlayStats</div>
+              <div class="auth-sub">Create your free account</div>
+            </div>
+
+            <div class="f-group">
+              <label class="f-label">Full Name</label>
+              <input class="f-input" id="suName" type="text" placeholder="e.g. Vijay Narayanan" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Mobile Number</label>
+              <input class="f-input" id="suMobile" type="tel" placeholder="+91 98765 43210" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Password</label>
+              <div class="f-input-wrap">
+                <input class="f-input" id="suPassword" type="password" placeholder="Create a password" />
+                <button class="f-eye" onclick="togglePass('suPassword',this)">👁</button>
+              </div>
+            </div>
+
+            <button class="btn-primary" style="margin-top:6px;" onclick="doSignUp()">Create Account</button>
+
+            <div style="text-align:center;font-size:13px;color:#6b7280;margin-top:16px;">
+              Already have an account? <span class="auth-link" onclick="showAuth('signin')">Sign In</span>
+            </div>
+          </div>
+
+          <!-- ── FORGOT PASSWORD ── -->
+          <div id="authForgot" class="auth-screen" style="display:none;">
+
+            <!-- Step 1: mobile entry -->
+            <div id="forgotStep1">
+              <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:48px;margin-bottom:12px;">🔐</div>
+                <div class="auth-title">Forgot Password?</div>
+                <div class="auth-sub">Enter your registered mobile number</div>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Mobile Number</label>
+                <input class="f-input" id="forgotMobile" type="tel" placeholder="+91 98765 43210" />
+              </div>
+              <button class="btn-primary" onclick="doSendOTP()">Send OTP →</button>
+              <div style="text-align:center;margin-top:16px;">
+                <span class="auth-link" style="color:#6b7280;font-weight:500;" onclick="showAuth('signin')">← Back to Sign In</span>
+              </div>
+            </div>
+
+            <!-- Step 2: OTP verify -->
+            <div id="forgotStep2" style="display:none;">
+              <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:48px;margin-bottom:12px;">📱</div>
+                <div class="auth-title">Enter OTP</div>
+                <div class="auth-sub">Code sent to <span id="otpSentTo" style="color:var(--sp);font-weight:700;"></span></div>
+              </div>
+              <div class="otp-row">
+                <input class="otp-box" id="otp0" maxlength="1" type="tel" oninput="otpInput(this,0)" onkeydown="otpBack(event,0)" />
+                <input class="otp-box" id="otp1" maxlength="1" type="tel" oninput="otpInput(this,1)" onkeydown="otpBack(event,1)" />
+                <input class="otp-box" id="otp2" maxlength="1" type="tel" oninput="otpInput(this,2)" onkeydown="otpBack(event,2)" />
+                <input class="otp-box" id="otp3" maxlength="1" type="tel" oninput="otpInput(this,3)" onkeydown="otpBack(event,3)" />
+                <input class="otp-box" id="otp4" maxlength="1" type="tel" oninput="otpInput(this,4)" onkeydown="otpBack(event,4)" />
+                <input class="otp-box" id="otp5" maxlength="1" type="tel" oninput="otpInput(this,5)" onkeydown="otpBack(event,5)" />
+              </div>
+              <div style="text-align:center;font-size:12px;color:#4b5563;">
+                Didn't receive it? <span class="auth-link" style="font-size:12px;" onclick="doResendOTP()">Resend OTP</span>
+              </div>
+            </div>
+
+          </div>
+        </div><!-- /authOverlay -->
+
+        <!-- ── APP HEADER ── -->
+        <div class="app-header">
+          <div class="header-top">
+            <span class="app-logo">PlayStats</span>
+            <div class="header-avatar">V</div>
+          </div>
+          <div class="sport-switcher">
+            <button class="sport-pill active" onclick="switchSport('cricket',this)">🏏 Cricket</button>
+            <button class="sport-pill"        onclick="switchSport('volleyball',this)">🏐 Volleyball</button>
+            <button class="sport-pill"        onclick="switchSport('badminton',this)">🏸 Badminton</button>
+          </div>
+        </div>
+
+        <!-- ── DASHBOARD ── -->
+        <div class="dashboard" id="dashboardScreen">
+
+          <!-- Stats -->
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <!-- Live Now -->
+          <div class="section-label">🔴 Live Now</div>
+          <div id="liveList"></div>
+
+          <!-- My Matches -->
+          <div class="section-label">My Matches</div>
+          <div id="myMatchList"></div>
+
+          <div class="fab-spacer"></div>
+        </div>
+
+        <!-- ── TOURNAMENTS SCREEN ── -->
+        <div class="page-screen" id="tournamentsScreen" style="display:none;">
+          <div style="margin-bottom:14px;">
+            <div style="font-size:16px;font-weight:800;color:#f1f5f9;">Tournaments</div>
+          </div>
+
+          <div class="match-tabs" style="margin-bottom:14px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;" id="tournamentPills">
+            <button class="match-tab" onclick="switchTournamentTab('mine',this)">⚡ Mine</button>
+            <button class="match-tab active" onclick="switchTournamentTab('all',this)">All</button>
+            <button class="match-tab" onclick="switchTournamentTab('active',this)">Active</button>
+            <button class="match-tab" onclick="switchTournamentTab('upcoming',this)">Upcoming</button>
+            <button class="match-tab" onclick="switchTournamentTab('finished',this)">Finished</button>
+          </div>
+
+          <div id="tournamentList"></div>
+          <div class="fab-spacer"></div>
+        </div>
+
+        <!-- ── PROFILE SCREEN ── -->
+        <div id="profileScreen" style="display:none;">
+
+          <!-- Profile hero banner -->
+          <div style="background:linear-gradient(160deg,#0d1b2e 0%,#141e30 60%,#1a2540 100%);padding:28px 18px 32px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid #1f2937;">
+            <!-- faint glow blobs -->
+            <div style="position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;background:var(--sp);opacity:0.05;border-radius:50%;pointer-events:none;"></div>
+
+            <!-- PlayStats logo -->
+            <div style="font-size:13px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;background:linear-gradient(135deg,var(--sp),var(--sp2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:18px;">PlayStats</div>
+
+            <!-- Avatar -->
+            <div style="width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,var(--sp),var(--sp2));display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#111;margin:0 auto;box-shadow:0 0 0 4px #111827,0 0 0 6px var(--sp-border);">V</div>
+
+            <!-- Name & handle -->
+            <div style="font-size:20px;font-weight:800;color:#fff;margin-top:14px;">Vijay Narayanan</div>
+            <div style="font-size:13px;color:#6b7280;margin-top:4px;">@vijay_plays</div>
+            <div style="display:inline-block;margin-top:10px;background:var(--sp-bg);border:1px solid var(--sp-border);color:var(--sp);font-size:11px;font-weight:600;padding:4px 14px;border-radius:20px;">Member since 2024</div>
+          </div>
+
+          <!-- Stats & Settings below -->
+          <div style="padding:14px;">
+
+            <!-- Settings -->
+            <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Settings</div>
+            <div style="background:#1a2235;border-radius:16px;border:1px solid #1f2937;overflow:hidden;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #1f2937;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:18px;">👤</span>
+                  <span style="font-size:14px;font-weight:600;color:#e5e7eb;">Account Settings</span>
+                </div>
+                <span style="color:#4b5563;font-size:14px;">›</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #1f2937;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:18px;">🔔</span>
+                  <span style="font-size:14px;font-weight:600;color:#e5e7eb;">Notifications</span>
+                </div>
+                <span style="color:#4b5563;font-size:14px;">›</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #1f2937;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:18px;">🔒</span>
+                  <span style="font-size:14px;font-weight:600;color:#e5e7eb;">Privacy & Security</span>
+                </div>
+                <span style="color:#4b5563;font-size:14px;">›</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 16px;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="font-size:18px;">💬</span>
+                  <span style="font-size:14px;font-weight:600;color:#e5e7eb;">Help & Support</span>
+                </div>
+                <span style="color:#4b5563;font-size:14px;">›</span>
+              </div>
+            </div>
+
+            <!-- Logout -->
+            <button onclick="doLogout()" style="width:100%;padding:14px;border-radius:14px;font-size:15px;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.22);cursor:pointer;transition:opacity 0.2s;">
+              Log Out
+            </button>
+
+            <div class="fab-spacer"></div>
+          </div>
+        </div>
+
+        <!-- ── TOURNAMENT DETAIL ── -->
+        <div id="tournamentDetailScreen">
+          <div class="detail-header">
+            <button class="detail-back" onclick="closeTournamentDetail()">‹</button>
+            <div class="detail-title" id="detailTitle">Tournament</div>
+            <div class="detail-menu-wrap">
+              <button class="detail-menu-btn" id="detailMenuBtn" onclick="toggleTournamentMenu()">⋮</button>
+              <div class="detail-dropdown" id="detailDropdown">
+                <div class="detail-dd-item" onclick="shareLink()">🔗 Share Join Link</div>
+                <div class="detail-dd-item" onclick="openManageAdmins()">👤 Score Admins</div>
+                <div class="detail-dd-item" onclick="openRegenerateWarning()">🔄 Regenerate Schedule</div>
+                <div class="detail-dd-item danger" onclick="closeDropdown()">🗑 Delete Tournament</div>
+              </div>
+            </div>
+          </div>
+          <div id="detailInfoStrip" style="flex-shrink:0;"></div>
+          <div id="detailTabs" style="flex-shrink:0;"></div>
+          <div id="detailBody"></div>
+        </div>
+
+        <!-- FAB -->
+        <button class="fab" onclick="openCreate()">+</button>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="closeCreate()"></div>
+
+        <!-- Slide panel -->
+        <div class="slide-panel" id="panel">
+          <div class="drag-pill"></div>
+          <div class="panel-title" id="panelTitle">Create Event</div>
+          <div class="step-dots" id="stepDots"></div>
+          <div id="stepContent"></div>
+        </div>
+
+      </div><!-- /screen -->
+
+      <!-- ── BOTTOM NAV ── -->
+      <nav class="bottom-nav" id="bottomNav" style="display:none;">
+        <button class="nav-item active" onclick="switchNav('dashboard',this)">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+          <div class="nav-dot"></div>
+        </button>
+        <button class="nav-item" onclick="switchNav('tournaments',this)">
+          <span class="nav-icon">🏆</span>
+          <span>Tournaments</span>
+          <div class="nav-dot"></div>
+        </button>
+        <button class="nav-item" onclick="switchNav('profile',this)">
+          <span class="nav-icon">👤</span>
+          <span>Profile</span>
+          <div class="nav-dot"></div>
+        </button>
+      </nav>
+
+    </div><!-- /phone -->
+  </main>
+
+</div><!-- /layout -->
+
+<script>
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let sport         = 'cricket';
+let tab           = 'live';
+let tournamentTab = 'all';
+let step          = 1;
+let evtType       = null;
+const STEPS       = 3;
+
+/* ══════════════════════════════════════════
+   SPORT CONFIG
+══════════════════════════════════════════ */
+const SPORTS = {
+  cricket: {
+    primary: '#F59E0B', secondary: '#D97706',
+    bg: 'rgba(245,158,11,0.09)', border: 'rgba(245,158,11,0.22)',
+    tag: '🏏 Cricket',
+    stats: [
+      { n: '12', l: 'Tournaments' },
+      { n: '48', l: 'Matches' },
+      { n: '3.2k', l: 'Total Runs' }
+    ]
+  },
+  volleyball: {
+    primary: '#06B6D4', secondary: '#0891B2',
+    bg: 'rgba(6,182,212,0.09)', border: 'rgba(6,182,212,0.22)',
+    tag: '🏐 Volleyball',
+    stats: [
+      { n: '8', l: 'Tournaments' },
+      { n: '31', l: 'Matches' },
+      { n: '156', l: 'Sets Won' }
+    ]
+  },
+  badminton: {
+    primary: '#A855F7', secondary: '#9333EA',
+    bg: 'rgba(168,85,247,0.09)', border: 'rgba(168,85,247,0.22)',
+    tag: '🏸 Badminton',
+    stats: [
+      { n: '5', l: 'Tournaments' },
+      { n: '36', l: 'Matches' },
+      { n: '74', l: 'Games Won' }
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════
+   MATCH DATA
+══════════════════════════════════════════ */
+const MATCHES = {
+  cricket: {
+    live: [
+      {
+        type: 'cricket', tournament: 'Karnataka Premier League 2026', stage: 'League — QF',
+        teamA: 'Bangalore Blasters', scoreA: '178-5 (20.0)', batting: true,
+        teamB: 'Mysuru Kings', scoreB: '120-3 (15.0)',
+        liveNote: 'Need 59 runs in 30 balls 🎯',
+        venue: 'Chinnaswamy Stadium, Bengaluru'
+      },
+      {
+        type: 'cricket', tournament: 'Individual Match', stage: 'Friendly',
+        teamA: 'Local XI', scoreA: '140-4 (15.0)', batting: true,
+        teamB: 'Village XI', scoreB: '95-3 (12.0)',
+        liveNote: 'Need 46 runs in 48 balls 🎯',
+        venue: 'District Ground, Sirsi'
+      }
+    ],
+    upcoming: [
+      {
+        type: 'vs', tournament: 'South Zone Trophy', stage: 'QF — Tomorrow 10:00 AM',
+        teamA: 'Hyderabad Hawks', teamB: 'Pune Panthers',
+        info: 'T20 • Leather Ball • Turf Pitch',
+        venue: 'Rajiv Gandhi Stadium, Hyderabad'
+      }
+    ],
+    finished: [
+      {
+        type: 'cricket-ft', tournament: 'Karnataka Premier League 2026', stage: 'Match 12',
+        teamA: 'Belgaum Warriors', scoreA: '187-6 (20.0)',
+        teamB: 'Hubli Hawks', scoreB: '183-8 (20.0)',
+        result: '🏆 Belgaum Warriors won by 4 runs',
+        venue: 'KSCA Ground, Hubli'
+      }
+    ]
+  },
+  volleyball: {
+    live: [
+      {
+        type: 'sets', tournament: 'State Volleyball Championship', stage: 'Semi Final',
+        teamA: 'Bengaluru Spikes', teamB: 'Mangalore Smashers',
+        setsA: 2, setsB: 1,
+        sub: 'Current Set: 22 – 19',
+        venue: 'Indoor Stadium, Bengaluru'
+      }
+    ],
+    upcoming: [
+      {
+        type: 'vs', tournament: 'Club League', stage: 'League Stage — Fri 6:00 PM',
+        teamA: 'Rise FC', teamB: 'Smash Club',
+        info: 'Best of 5 Sets • Indoor Court',
+        venue: 'Sports Hall, Mysore'
+      }
+    ],
+    finished: [
+      {
+        type: 'sets-ft', tournament: 'District Cup', stage: 'Final',
+        teamA: 'Coastal Kings', teamB: 'City Stars',
+        setsA: 3, setsB: 1,
+        result: '🏆 Coastal Kings won 3-1',
+        venue: 'Mangalore Indoor Arena'
+      }
+    ]
+  },
+  badminton: {
+    live: [
+      {
+        type: 'sets', tournament: 'City Badminton Open 2026', stage: 'QF — Singles',
+        teamA: 'Kiran Shetty', teamB: 'Rohan Nair',
+        setsA: 1, setsB: 0,
+        sub: 'Game 2: 15 – 12',
+        venue: 'Koramangala Indoor Stadium'
+      }
+    ],
+    upcoming: [
+      {
+        type: 'vs', tournament: 'City Badminton Open 2026', stage: 'SF — Sat 10:00 AM',
+        teamA: 'Kiran Shetty', teamB: 'Arun Menon',
+        info: 'Singles • Indoor • Feather Shuttle',
+        venue: 'Koramangala Indoor Stadium'
+      }
+    ],
+    finished: [
+      {
+        type: 'sets-ft', tournament: 'City Open 2026', stage: 'R2 — Doubles',
+        teamA: 'Vijay / Arjun', teamB: 'Sam / Nikhil',
+        setsA: 2, setsB: 1,
+        result: '🏆 Vijay / Arjun won 2-1',
+        venue: 'Koramangala Indoor Stadium'
+      }
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════
+   MY MATCHES DATA (created > subscribed > public)
+══════════════════════════════════════════ */
+const MY_MATCHES = {
+  cricket: {
+    created: [
+      { type: 'vs', tournament: 'Karnataka Premier League 2026', stage: 'SF — Sun 10:00 AM',
+        teamA: 'Bangalore Blasters', teamB: 'Mysuru Kings',
+        info: 'T20 · Leather Ball · Turf', venue: 'Chinnaswamy Stadium, Bengaluru' },
+      { type: 'cricket-ft', tournament: 'District Cricket Cup', stage: 'Final',
+        teamA: 'Local XI', scoreA: '167-5 (20.0)', teamB: 'Village XI', scoreB: '143-9 (20.0)',
+        result: '🏆 Local XI won by 24 runs', venue: 'District Ground, Sirsi' }
+    ],
+    subscribed: [
+      { type: 'vs', tournament: 'South Zone Trophy', stage: 'QF — Tomorrow 10:00 AM',
+        teamA: 'Hyderabad Hawks', teamB: 'Pune Panthers',
+        info: 'T20 · Leather Ball · Turf Pitch', venue: 'Rajiv Gandhi Stadium, Hyderabad' }
+    ],
+    public: [
+      { type: 'cricket-ft', tournament: 'City League 2026', stage: 'Match 8',
+        teamA: 'East Stars', scoreA: '152-7 (20.0)', teamB: 'West Warriors', scoreB: '149-9 (20.0)',
+        result: '🏆 East Stars won by 3 runs', venue: 'City Ground, Bengaluru' }
+    ]
+  },
+  volleyball: {
+    created: [
+      { type: 'vs', tournament: 'Club League', stage: 'League Stage — Fri 6:00 PM',
+        teamA: 'Rise FC', teamB: 'Smash Club',
+        info: 'Best of 5 Sets · Indoor', venue: 'Sports Hall, Mysore' }
+    ],
+    subscribed: [
+      { type: 'sets-ft', tournament: 'District Cup', stage: 'Final',
+        teamA: 'Coastal Kings', teamB: 'City Stars', setsA: 3, setsB: 1,
+        result: '🏆 Coastal Kings won 3-1', venue: 'Mangalore Indoor Arena' }
+    ],
+    public: []
+  },
+  badminton: {
+    created: [
+      { type: 'vs', tournament: 'City Badminton Open 2026', stage: 'SF — Sat 10:00 AM',
+        teamA: 'Kiran Shetty', teamB: 'Arun Menon',
+        info: 'Singles · Indoor · Feather Shuttle', venue: 'Koramangala Indoor Stadium' }
+    ],
+    subscribed: [],
+    public: [
+      { type: 'sets-ft', tournament: 'City Open 2026', stage: 'R2 — Doubles',
+        teamA: 'Vijay / Arjun', teamB: 'Sam / Nikhil', setsA: 2, setsB: 1,
+        result: '🏆 Vijay / Arjun won 2-1', venue: 'Koramangala Indoor Stadium' }
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════
+   TOURNAMENTS DATA
+══════════════════════════════════════════ */
+const TOURNAMENTS_DATA = {
+  cricket: [
+    { name: 'Karnataka Premier League 2026', format: 'T20 · Leather Ball', teamCount: 8,
+      matchesPlayed: 12, totalMatches: 16, stage: 'Quarter Finals', status: 'active',
+      venue: 'Chinnaswamy Stadium, Bengaluru', startDate: 'Feb 10, 2026',
+      createdByMe: true,
+      teams_list: [
+        { name: 'Bangalore Blasters', captain: 'Ravi Kumar', phone: '+91 98765 43210', players: [
+          { name: 'Ravi Kumar', jersey: '7' }, { name: 'Arjun Nair', jersey: '11' }
+        ]},
+        { name: 'Mysuru Kings', captain: 'Suresh Rao', phone: '+91 87654 32109', players: [
+          { name: 'Suresh Rao', jersey: '4' }
+        ]}
+      ]},
+    { name: 'South Zone Trophy', format: 'T20 · Turf Pitch', teamCount: 16,
+      matchesPlayed: 0, totalMatches: 31, stage: 'Not Started', status: 'upcoming',
+      venue: 'Rajiv Gandhi Stadium, Hyderabad', startDate: 'Mar 15, 2026',
+      createdByMe: false, teams_list: [] },
+    { name: 'Individual Friendly Series', format: 'Limited Overs · Tennis Ball', teamCount: 4,
+      matchesPlayed: 0, totalMatches: 6, stage: 'Not Started', status: 'upcoming',
+      venue: 'District Ground, Sirsi', startDate: 'Mar 20, 2026',
+      createdByMe: false, teams_list: [] },
+    { name: 'District Cricket Cup 2025', format: 'T20 · Tennis Ball', teamCount: 8,
+      matchesPlayed: 15, totalMatches: 15, stage: 'Completed', status: 'finished',
+      venue: 'KSCA Ground, Hubli', startDate: 'Nov 5, 2025',
+      createdByMe: false, teams_list: [] }
+  ],
+  volleyball: [
+    { name: 'State Volleyball Championship', format: 'Best of 5 · Indoor', teamCount: 6,
+      matchesPlayed: 8, totalMatches: 10, stage: 'Semi Finals', status: 'active',
+      venue: 'Indoor Stadium, Bengaluru', startDate: 'Feb 20, 2026',
+      createdByMe: true,
+      teams_list: [
+        { name: 'Bengaluru Spikes', captain: 'Ankit Sharma', phone: '+91 99887 76655', players: [
+          { name: 'Ankit Sharma', jersey: '1' }, { name: 'Rohan Das', jersey: '9' }
+        ]},
+        { name: 'Mangalore Smashers', captain: 'Dev Nair', phone: '+91 88776 65544', players: [] }
+      ]},
+    { name: 'Club League Season 3', format: 'Best of 3 · Indoor', teamCount: 8,
+      matchesPlayed: 0, totalMatches: 14, stage: 'Not Started', status: 'upcoming',
+      venue: 'Sports Hall, Mysore', startDate: 'Apr 1, 2026',
+      createdByMe: false, teams_list: [] },
+    { name: 'District Cup 2025', format: 'Best of 5 · Outdoor', teamCount: 6,
+      matchesPlayed: 10, totalMatches: 10, stage: 'Completed', status: 'finished',
+      venue: 'Mangalore Indoor Arena', startDate: 'Dec 10, 2025',
+      createdByMe: false, teams_list: [] }
+  ],
+  badminton: [
+    { name: 'City Badminton Open 2026', format: 'Singles · Feather · Best of 3', teamCount: 16,
+      matchesPlayed: 12, totalMatches: 15, stage: 'Quarter Finals', status: 'active',
+      venue: 'Koramangala Indoor Stadium', startDate: 'Feb 25, 2026',
+      createdByMe: true,
+      teams_list: [
+        { name: 'Kiran Shetty', captain: 'Kiran Shetty', phone: '+91 97756 43210', players: [
+          { name: 'Kiran Shetty', jersey: '' }
+        ]},
+        { name: 'Rohan Nair', captain: 'Rohan Nair', phone: '+91 86645 32109', players: [
+          { name: 'Rohan Nair', jersey: '' }
+        ]}
+      ]},
+    { name: 'Doubles Championship', format: 'Doubles · Feather · Best of 3', teamCount: 8,
+      matchesPlayed: 0, totalMatches: 7, stage: 'Not Started', status: 'upcoming',
+      venue: 'Koramangala Indoor Stadium', startDate: 'Apr 5, 2026',
+      createdByMe: false, teams_list: [] },
+    { name: 'City Open 2025', format: 'Mixed Doubles · Nylon', teamCount: 12,
+      matchesPlayed: 11, totalMatches: 11, stage: 'Completed', status: 'finished',
+      venue: 'Koramangala Indoor Stadium', startDate: 'Oct 15, 2025',
+      createdByMe: false, teams_list: [] }
+  ]
+};
+
+/* ══════════════════════════════════════════
+   THEME
+══════════════════════════════════════════ */
+function applyTheme(s) {
+  const c = SPORTS[s];
+  const r = document.documentElement.style;
+  r.setProperty('--sp',        c.primary);
+  r.setProperty('--sp2',       c.secondary);
+  r.setProperty('--sp-bg',     c.bg);
+  r.setProperty('--sp-border', c.border);
+}
+
+/* ══════════════════════════════════════════
+   SPORT SWITCH
+══════════════════════════════════════════ */
+function switchSport(s, el) {
+  sport = s;
+  applyTheme(s);
+  document.querySelectorAll('.sport-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+
+  renderDashboard();
+  renderTournaments();
+}
+
+/* ══════════════════════════════════════════
+   TAB SWITCH
+══════════════════════════════════════════ */
+function switchTab(t, el) {
+  tab = t;
+  document.querySelectorAll('.match-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderMatches();
+}
+
+/* ══════════════════════════════════════════
+   RENDER STATS
+══════════════════════════════════════════ */
+function renderStats() {
+  document.getElementById('statsGrid').innerHTML =
+    SPORTS[sport].stats.map(s => `
+      <div class="stat-card">
+        <div class="stat-num">${s.n}</div>
+        <div class="stat-label">${s.l}</div>
+      </div>
+    `).join('');
+}
+
+/* ══════════════════════════════════════════
+   RENDER MATCHES
+══════════════════════════════════════════ */
+function renderMatches() {
+  const list = MATCHES[sport][tab] || [];
+  const el = document.getElementById('matchList');
+
+  if (!list.length) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-text">No ${tab} matches for ${SPORTS[sport].tag}</div>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(m => buildCard(m)).join('');
+}
+
+function buildCard(m, tabCtx) {
+  const t = tabCtx || tab;
+  const isLive     = t === 'live';
+  const isFinished = t === 'finished';
+
+  const badge = isLive     ? '<span class="badge-live">● LIVE</span>'
+              : isFinished ? '<span class="badge-ft">FT</span>'
+              :              '<span class="badge-upcoming">SOON</span>';
+
+  let score = '';
+  if (m.type === 'cricket') {
+    score = `
+      <div class="cricket-board">
+        <div class="team-row">
+          <span class="team-name team-batting">${m.teamA}</span>
+          <span class="team-score">${m.scoreA}</span>
+        </div>
+        <div class="divider"></div>
+        <div class="team-row">
+          <span class="team-name">${m.teamB}</span>
+          <span class="team-score">${m.scoreB}</span>
+        </div>
+      </div>
+      ${m.liveNote ? `<div class="live-note">${m.liveNote}</div>` : ''}
+    `;
+  } else if (m.type === 'cricket-ft') {
+    score = `
+      <div class="cricket-board">
+        <div class="team-row">
+          <span class="team-name">${m.teamA}</span>
+          <span class="team-score">${m.scoreA}</span>
+        </div>
+        <div class="divider"></div>
+        <div class="team-row">
+          <span class="team-name">${m.teamB}</span>
+          <span class="team-score">${m.scoreB}</span>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:12px; color:#6ee7b7; margin-top:8px; font-weight:600;">${m.result}</div>
+    `;
+  } else if (m.type === 'sets') {
+    score = `
+      <div class="sets-board">
+        <span class="sets-team">${m.teamA}</span>
+        <div>
+          <div class="sets-score-big">${m.setsA} – ${m.setsB}</div>
+          <div class="sets-sub">${m.sub || ''}</div>
+        </div>
+        <span class="sets-team" style="text-align:right;">${m.teamB}</span>
+      </div>
+    `;
+  } else if (m.type === 'sets-ft') {
+    score = `
+      <div class="sets-board">
+        <span class="sets-team">${m.teamA}</span>
+        <div>
+          <div class="sets-score-big">${m.setsA} – ${m.setsB}</div>
+          <div class="sets-result">${m.result}</div>
+        </div>
+        <span class="sets-team" style="text-align:right;">${m.teamB}</span>
+      </div>
+    `;
+  } else if (m.type === 'vs') {
+    score = `
+      <div class="vs-board">
+        <span class="vs-team">${m.teamA}</span>
+        <span class="vs-text">VS</span>
+        <span class="vs-team" style="text-align:right;">${m.teamB}</span>
+      </div>
+      ${m.info ? `<div style="font-size:11px;color:#6b7280;text-align:center;margin-top:4px;">${m.info}</div>` : ''}
+    `;
+  }
+
+  return `
+    <div class="match-card">
+      <div class="card-top">
+        <div>
+          <div class="card-tournament">${m.tournament}</div>
+          <div class="card-stage">${m.stage}</div>
+        </div>
+        ${badge}
+      </div>
+      ${score}
+      <div class="card-meta">📍 ${m.venue}</div>
+      <button class="card-btn" onclick="openMatchTournament(${JSON.stringify(m.tournament)})">View Details →</button>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   CREATE FORM
+══════════════════════════════════════════ */
+function openCreate() {
+  evtType = null;
+  step    = 1;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  renderStep();
+}
+
+function closeCreate() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+}
+
+function renderStep() {
+  const cfg = SPORTS[sport];
+
+  // title
+  document.getElementById('panelTitle').textContent =
+    step === 1 ? `Create ${cfg.tag} Event`
+  : step === 2 ? 'Event Details'
+  :              `${cfg.tag} Settings`;
+
+  // dots
+  let dots = '';
+  for (let i = 1; i <= STEPS; i++) {
+    dots += `<div class="step-dot ${i < step ? 'done' : i === step ? 'active' : ''}"></div>`;
+  }
+  document.getElementById('stepDots').innerHTML = dots;
+
+  // content
+  let html = '';
+
+  if (step === 1) {
+    html = `
+      <p style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:16px;">What would you like to organize?</p>
+      <div class="evt-grid">
+        <div class="evt-card ${evtType==='match'?'selected':''}" onclick="pickEvt('match')">
+          <span class="evt-icon">⚡</span>
+          <div class="evt-name">Quick Match</div>
+          <div class="evt-desc">Single match between two teams or players</div>
+        </div>
+        <div class="evt-card ${evtType==='tournament'?'selected':''}" onclick="pickEvt('tournament')">
+          <span class="evt-icon">🏆</span>
+          <div class="evt-name">Tournament</div>
+          <div class="evt-desc">Multi-team bracket or league event</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="nextStep()" ${!evtType?'disabled':''}>Continue →</button>
+    `;
+  }
+
+  else if (step === 2) {
+    const isTour = evtType === 'tournament';
+    html = `
+      ${isTour ? `
+        <div class="f-group">
+          <label class="f-label">Tournament Name</label>
+          <input class="f-input" id="tourneyNameInput" type="text" placeholder="e.g. Summer Cup 2026" />
+        </div>
+
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label">Start Date</label>
+            <input class="f-input" type="date" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">End Date</label>
+            <input class="f-input" type="date" />
+          </div>
+        </div>
+
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label">Venue Name</label>
+            <input class="f-input" type="text" placeholder="e.g. Chinnaswamy Stadium" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Location / City</label>
+            <input class="f-input" type="text" placeholder="e.g. Bengaluru" />
+          </div>
+        </div>
+
+        <div class="f-section-label">Organizer</div>
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label">Name</label>
+            <input class="f-input" type="text" placeholder="Your name" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Phone</label>
+            <input class="f-input" type="tel" placeholder="+91..." />
+          </div>
+        </div>
+
+        <div class="f-section-label">Teams</div>
+        <div class="f-group">
+          <label class="f-label">Category</label>
+          <select class="f-select">
+            <option>Open</option>
+            <option>Corporate</option>
+            <option>Community</option>
+            <option>School</option>
+            <option>College</option>
+            <option>University</option>
+            <option>Series</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="f-grid-3">
+          <div class="f-group">
+            <label class="f-label">Max Teams</label>
+            <input class="f-input" type="number" placeholder="8" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Min Players</label>
+            <input class="f-input" type="number" placeholder="6" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Max Players</label>
+            <input class="f-input" type="number" placeholder="12" />
+          </div>
+        </div>
+
+        <div class="f-section-label">Rules & Regulations</div>
+        <div style="border:1.5px dashed #374151;border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:#1a2235;">
+          <div style="font-size:22px;margin-bottom:6px;">📄</div>
+          <div style="font-size:12px;font-weight:600;color:#9ca3af;">Upload PDF or Image</div>
+          <div style="font-size:10px;color:#4b5563;margin-top:3px;">Optional · Tournament rules document</div>
+          <input type="file" accept=".pdf,image/*" style="display:none;" />
+        </div>
+
+      ` : `
+        <div class="f-section-label">Teams</div>
+        <div class="f-group">
+          <label class="f-label">Team A</label>
+          <input class="f-input" type="text" placeholder="e.g. Bangalore Blasters" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">Team B</label>
+          <input class="f-input" type="text" placeholder="e.g. Mysuru Kings" />
+        </div>
+
+        <div class="f-section-label">Schedule & Venue</div>
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label">Match Date</label>
+            <input class="f-input" type="date" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Start Time</label>
+            <input class="f-input" type="time" />
+          </div>
+        </div>
+        <div class="f-grid">
+          <div class="f-group">
+            <label class="f-label">Venue Name</label>
+            <input class="f-input" type="text" placeholder="e.g. District Ground" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">City</label>
+            <input class="f-input" type="text" placeholder="e.g. Bengaluru" />
+          </div>
+        </div>
+      `}
+
+      <button class="btn-primary" onclick="nextStep()">Next: Sport Settings →</button>
+      <button class="btn-secondary" onclick="prevStep()">← Back</button>
+    `;
+  }
+
+  else if (step === 3) {
+    html = `
+      <p style="font-size:12px;color:#6b7280;text-align:center;margin-bottom:14px;">Configure ${cfg.tag} specific settings</p>
+      ${sportFields()}
+      <button class="btn-primary" onclick="doSubmit()">🎉 Create Event</button>
+      <button class="btn-secondary" onclick="prevStep()">← Back</button>
+    `;
+  }
+
+  document.getElementById('stepContent').innerHTML = html;
+}
+
+function sportFields() {
+  if (sport === 'cricket') return `
+    <div class="f-grid">
+      <div class="f-group">
+        <label class="f-label">Ball Type</label>
+        <select class="f-select">
+          <option>Tennis Ball</option>
+          <option>Leather Ball</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Match Format</label>
+        <select class="f-select">
+          <option>T20</option>
+          <option>Limited Overs</option>
+          <option>Box Cricket</option>
+          <option>Test Match</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-grid">
+      <div class="f-group">
+        <label class="f-label">Pitch Type</label>
+        <select class="f-select">
+          <option>Turf</option>
+          <option>Cement</option>
+          <option>Rough</option>
+          <option>Matting</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Overs / Innings</label>
+        <input class="f-input" type="number" placeholder="20" />
+      </div>
+    </div>
+  `;
+
+  if (sport === 'volleyball') return `
+    <div class="f-grid">
+      <div class="f-group">
+        <label class="f-label">Sets Format</label>
+        <select class="f-select">
+          <option>Best of 3 Sets</option>
+          <option>Best of 5 Sets</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Court Type</label>
+        <select class="f-select">
+          <option>Indoor</option>
+          <option>Outdoor</option>
+          <option>Beach</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-group">
+      <label class="f-label">Points per Set</label>
+      <input class="f-input" type="number" placeholder="25" />
+    </div>
+  `;
+
+  /* badminton */
+  return `
+    <div class="f-grid">
+      <div class="f-group">
+        <label class="f-label">Match Type</label>
+        <select class="f-select">
+          <option>Singles</option>
+          <option>Doubles</option>
+          <option>Mixed Doubles</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Court Type</label>
+        <select class="f-select">
+          <option>Indoor</option>
+          <option>Outdoor</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-grid">
+      <div class="f-group">
+        <label class="f-label">Shuttlecock</label>
+        <select class="f-select">
+          <option>Feather</option>
+          <option>Plastic (Nylon)</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Games Format</label>
+        <select class="f-select">
+          <option>Best of 3</option>
+          <option>Best of 5</option>
+          <option>Single Game</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-group">
+      <label class="f-label">Points per Game</label>
+      <select class="f-select">
+        <option>21 Points</option>
+        <option>15 Points</option>
+        <option>11 Points</option>
+      </select>
+    </div>
+  `;
+}
+
+function pickEvt(t) {
+  evtType = t;
+  renderStep();
+}
+
+function nextStep() {
+  if (step < STEPS) { step++; renderStep(); }
+}
+function prevStep() {
+  if (step > 1) { step--; renderStep(); }
+  else closeCreate();
+}
+
+function doSubmit() {
+  const cfg = SPORTS[sport];
+
+  if (evtType === 'tournament') {
+    const nameEl  = document.getElementById('tourneyNameInput');
+    const newName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : `New ${cfg.tag} Tournament`;
+    const newT = {
+      name: newName,
+      format: cfg.tag,
+      teamCount: 0,
+      teams_list: [],
+      matchesPlayed: 0,
+      totalMatches: 0,
+      stage: 'Not Started',
+      status: 'upcoming',
+      venue: 'TBD',
+      startDate: 'TBD',
+      createdByMe: true
+    };
+    TOURNAMENTS_DATA[sport].unshift(newT);
+    MY_MATCHES[sport].created.unshift({
+      type: 'vs',
+      tournament: newName,
+      stage: 'Upcoming · TBD',
+      teamA: 'Team A', teamB: 'Team B',
+      info: cfg.tag, venue: 'TBD'
+    });
+  }
+
+  closeCreate();
+  setTimeout(() => {
+    showToast(`✅ ${cfg.tag} ${evtType === 'tournament' ? 'Tournament' : 'Match'} created!`);
+    if (evtType === 'tournament') { renderDashboard(); renderTournaments(); }
+  }, 350);
+}
+
+/* ══════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════ */
+function renderDashboard() {
+  renderStats();
+  renderLive();
+  renderMyMatches();
+}
+
+function renderLive() {
+  const list = MATCHES[sport].live || [];
+  const el = document.getElementById('liveList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:16px 0;"><div class="empty-icon" style="font-size:32px;">📡</div><div class="empty-text">No live matches right now</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(m => buildCard(m, 'live')).join('');
+}
+
+function renderMyMatches() {
+  const el = document.getElementById('myMatchList');
+  const data = MY_MATCHES[sport];
+  let html = '';
+
+  const groups = [
+    { key: 'created',    label: '⚡ Created by you' },
+    { key: 'subscribed', label: '🔖 Following' },
+    { key: 'public',     label: '🌐 Public' }
+  ];
+
+  let hasAny = false;
+  for (const g of groups) {
+    const matches = data[g.key];
+    if (!matches || !matches.length) continue;
+    hasAny = true;
+    html += `<div class="section-label-sub">${g.label}</div>`;
+    for (const m of matches) {
+      const ctx = (m.type === 'cricket-ft' || m.type === 'sets-ft') ? 'finished' : 'upcoming';
+      html += buildCard(m, ctx);
+    }
+  }
+
+  if (!hasAny) {
+    html = `<div class="empty-state" style="padding:16px 0;"><div class="empty-icon" style="font-size:32px;">📭</div><div class="empty-text">No matches yet</div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ══════════════════════════════════════════
+   TOURNAMENTS
+══════════════════════════════════════════ */
+function switchTournamentTab(t, el) {
+  tournamentTab = t;
+  document.querySelectorAll('#tournamentPills .match-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTournaments();
+}
+
+function renderTournaments() {
+  const all  = TOURNAMENTS_DATA[sport] || [];
+  let list;
+  if (tournamentTab === 'all')        list = all;
+  else if (tournamentTab === 'mine')  list = all.filter(t => t.createdByMe);
+  else                                list = all.filter(t => t.status === tournamentTab);
+
+  const el = document.getElementById('tournamentList');
+  if (!list.length) {
+    const label = tournamentTab === 'mine' ? 'tournaments created by you' : (tournamentTab === 'all' ? '' : tournamentTab + ' ') + 'tournaments';
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No ${label} for ${SPORTS[sport].tag}</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(t => {
+    const realIdx = all.indexOf(t);
+    return buildTournamentCard(t, realIdx);
+  }).join('');
+}
+
+function buildTournamentCard(t, realIdx) {
+  const badges = {
+    active:   '<span style="background:#064e3b;color:#6ee7b7;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;">Active</span>',
+    upcoming: '<span style="background:#1f2937;color:#9ca3af;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid #374151;">Upcoming</span>',
+    finished: '<span style="background:#1e3a5f;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;">Finished</span>'
+  };
+  const pct    = t.totalMatches ? Math.round((t.matchesPlayed / t.totalMatches) * 100) : 0;
+  const btnTxt = t.status === 'finished' ? 'View Results →' : 'Manage →';
+  const mineBadge = t.createdByMe ? '<span style="background:var(--sp-bg);border:1px solid var(--sp-border);color:var(--sp);font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;">Mine</span>' : '';
+
+  const bodyHtml = t.status === 'upcoming'
+    ? `<div style="font-size:11px;color:#6b7280;margin-top:6px;">📅 Starts ${t.startDate}</div>`
+    : `<div style="margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#4b5563;margin-bottom:4px;">
+          <span>Progress</span><span>${t.matchesPlayed}/${t.totalMatches} matches · ${pct}%</span>
+        </div>
+        <div class="t-progress-bar"><div class="t-progress-fill" style="width:${pct}%;"></div></div>
+      </div>`;
+
+  return `
+    <div class="t-card" style="cursor:pointer;" onclick="openTournamentDetail(${realIdx})">
+      <div class="t-card-header">
+        <div>
+          <div class="t-card-meta">${t.format}</div>
+          <div class="t-card-name">${t.name}${mineBadge}</div>
+        </div>
+        ${badges[t.status]}
+      </div>
+      <div class="t-card-info">${t.teamCount} Teams · ${t.stage}</div>
+      ${bodyHtml}
+      <div class="t-card-footer">
+        <span style="font-size:11px;color:#4b5563;">📍 ${t.venue}</span>
+        <button class="card-btn" style="width:auto;padding:6px 14px;margin:0;font-size:12px;"
+          onclick="event.stopPropagation();openTournamentDetail(${realIdx})">${btnTxt}</button>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════
+   TOURNAMENT DETAIL
+══════════════════════════════════════════ */
+let currentTournament = null;
+let currentTeamIdx    = null;
+
+function openTournamentDetail(tIdx) {
+  currentTournament = TOURNAMENTS_DATA[sport][tIdx];
+  initTournament(currentTournament);
+  currentDetailTab  = 'matches';
+  matchStatusFilter = 'all';
+  document.getElementById('tournamentDetailScreen').style.display = 'flex';
+  document.getElementById('screen').scrollTop = 0;
+  document.getElementById('detailMenuBtn').style.display = currentTournament.createdByMe ? '' : 'none';
+  renderTournamentDetail();
+}
+
+function closeTournamentDetail() {
+  document.getElementById('tournamentDetailScreen').style.display = 'none';
+  closeDropdown();
+}
+
+function toggleTournamentMenu() {
+  document.getElementById('detailDropdown').classList.toggle('open');
+}
+
+function closeDropdown() {
+  const dd = document.getElementById('detailDropdown');
+  if (dd) dd.classList.remove('open');
+}
+
+function shareLink() {
+  closeDropdown();
+  showToast('🔗 Join link copied to clipboard!');
+}
+
+function showToast(msg) {
+  const existing = document.querySelectorAll('.toast');
+  existing.forEach(t => t.remove());
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.getElementById('screen').appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function renderTournamentDetail() {
+  const t = currentTournament;
+  document.getElementById('detailTitle').textContent = t.name;
+
+  // Info strip — always visible
+  renderInfoStrip();
+
+  // 3 tabs always; Standings only appears once format is set
+  const tabDefs = [
+    { key: 'matches',   label: `⚡ Matches${t.matches&&t.matches.length?' ('+t.matches.length+')':''}` },
+    { key: 'teams',     label: `👥 Teams${t.teams_list&&t.teams_list.length?' ('+t.teams_list.length+')':''}` },
+  ];
+  if (t.format) tabDefs.push({ key: 'standings', label: '📊 Standings' });
+
+  // Guard: if current tab was removed, fall back to matches
+  if (!tabDefs.find(td => td.key === currentDetailTab)) currentDetailTab = 'matches';
+
+  document.getElementById('detailTabs').innerHTML = `
+    <div class="detail-tabs">
+      ${tabDefs.map(td => `<button class="detail-tab ${currentDetailTab===td.key?'active':''}" onclick="switchDetailTab('${td.key}')">${td.label}</button>`).join('')}
+    </div>
+  `;
+
+  switch (currentDetailTab) {
+    case 'matches':   renderDetailMatches(); break;
+    case 'teams':     renderDetailTeams();   break;
+    case 'standings': renderStandings();     break;
+    default:          renderDetailMatches();
+  }
+}
+
+function openAddTeam() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('panelTitle').textContent = 'Add Team';
+  document.getElementById('stepDots').innerHTML = '';
+  document.getElementById('stepContent').innerHTML = `
+    <div class="f-group">
+      <label class="f-label">Team Name <span style="color:#ef4444;">*</span></label>
+      <input class="f-input" id="newTeamName" type="text" placeholder="e.g. Bangalore Blasters" />
+    </div>
+    <div class="f-group">
+      <label class="f-label">Captain Name</label>
+      <input class="f-input" id="newCaptainName" type="text" placeholder="e.g. Rahul Sharma" />
+    </div>
+    <div class="f-group">
+      <label class="f-label">Captain Phone</label>
+      <input class="f-input" id="newCaptainPhone" type="tel" placeholder="+91 98765 43210" />
+    </div>
+    <button class="btn-primary" onclick="submitAddTeam()">Add Team</button>
+    <button class="btn-secondary" onclick="closeCreate()">Cancel</button>
+  `;
+  setTimeout(() => document.getElementById('newTeamName').focus(), 150);
+}
+
+function submitAddTeam() {
+  const name    = document.getElementById('newTeamName').value.trim();
+  const captain = document.getElementById('newCaptainName').value.trim();
+  const phone   = document.getElementById('newCaptainPhone').value.trim();
+  if (!name) { document.getElementById('newTeamName').focus(); return; }
+  if (!currentTournament.teams_list) currentTournament.teams_list = [];
+  currentTournament.teams_list.push({ name, captain: captain || '—', phone: phone || '—', players: [] });
+  currentTournament.teamCount = currentTournament.teams_list.length;
+  closeCreate();
+  setTimeout(() => {
+    renderTournamentDetail();
+    showToast('✅ Team added!');
+  }, 350);
+}
+
+function openTeamDetail(teamIdx) {
+  currentTeamIdx = teamIdx;
+  const team = currentTournament.teams_list[teamIdx];
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('panelTitle').textContent = team.name;
+  document.getElementById('stepDots').innerHTML = '';
+  renderTeamPanel(teamIdx);
+}
+
+function renderTeamPanel(teamIdx) {
+  const team = currentTournament.teams_list[teamIdx];
+  const playersHtml = team.players.length === 0
+    ? `<div style="text-align:center;padding:14px 0;color:#4b5563;font-size:13px;">No players yet — add the first one!</div>`
+    : team.players.map((p, i) => `
+        <div class="player-item">
+          <div class="player-num">${p.jersey || (i + 1)}</div>
+          <div>
+            <div class="player-name">${p.name}</div>
+            ${p.jersey ? `<div class="player-jersey">Jersey #${p.jersey}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+  document.getElementById('stepContent').innerHTML = `
+    <div style="background:#1a2235;border-radius:12px;border:1px solid #1f2937;padding:12px 14px;margin-bottom:16px;">
+      <div style="font-size:12px;color:#6b7280;">Captain: <span style="color:#e5e7eb;font-weight:600;">${team.captain}</span></div>
+      <div style="font-size:12px;color:#6b7280;margin-top:4px;">Phone: <span style="color:#e5e7eb;font-weight:600;">${team.phone}</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:700;color:#e5e7eb;">Players (${team.players.length})</div>
+      ${currentTournament.createdByMe ? `<button class="card-btn" style="width:auto;padding:6px 12px;margin:0;font-size:12px;" onclick="openAddPlayer(${teamIdx})">+ Add Player</button>` : ''}
+    </div>
+    ${playersHtml}
+    <button class="btn-secondary" style="margin-top:16px;" onclick="closeCreate()">Close</button>
+  `;
+}
+
+function openAddPlayer(teamIdx) {
+  currentTeamIdx = teamIdx;
+  document.getElementById('panelTitle').textContent = 'Add Player';
+  document.getElementById('stepContent').innerHTML = `
+    <div class="f-group">
+      <label class="f-label">Player Name <span style="color:#ef4444;">*</span></label>
+      <input class="f-input" id="newPlayerName" type="text" placeholder="e.g. Suresh Kumar" />
+    </div>
+    <div class="f-group">
+      <label class="f-label">Jersey Number <span style="color:#6b7280;font-weight:400;">(optional)</span></label>
+      <input class="f-input" id="newPlayerJersey" type="number" placeholder="e.g. 7" min="1" max="99" />
+    </div>
+    <button class="btn-primary" onclick="submitAddPlayer(${teamIdx})">Add Player</button>
+    <button class="btn-secondary" onclick="openTeamDetail(${teamIdx})">← Back</button>
+  `;
+  setTimeout(() => document.getElementById('newPlayerName').focus(), 100);
+}
+
+function submitAddPlayer(teamIdx) {
+  const name   = document.getElementById('newPlayerName').value.trim();
+  const jersey = document.getElementById('newPlayerJersey').value.trim();
+  if (!name) { document.getElementById('newPlayerName').focus(); return; }
+  currentTournament.teams_list[teamIdx].players.push({ name, jersey });
+  openTeamDetail(teamIdx);
+  showToast('✅ Player added!');
+}
+
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+function showAuth(screen) {
+  document.getElementById('authSignin').style.display  = screen === 'signin'  ? 'flex' : 'none';
+  document.getElementById('authSignup').style.display  = screen === 'signup'  ? 'flex' : 'none';
+  document.getElementById('authForgot').style.display  = screen === 'forgot'  ? 'flex' : 'none';
+  if (screen === 'forgot') showForgotStep(1);
+}
+
+function showForgotStep(n) {
+  document.getElementById('forgotStep1').style.display = n === 1 ? '' : 'none';
+  document.getElementById('forgotStep2').style.display = n === 2 ? '' : 'none';
+}
+
+function goToDashboard() {
+  document.getElementById('authOverlay').style.display  = 'none';
+  document.getElementById('bottomNav').style.display    = '';
+  document.querySelector('.app-header').style.display   = '';
+  // land on dashboard tab
+  const homeBtn = document.querySelector('.nav-item');
+  switchNav('dashboard', homeBtn);
+  homeBtn.classList.add('active');
+}
+
+function doSignIn()  { goToDashboard(); }
+function doSignUp()  { goToDashboard(); }
+
+function doSendOTP() {
+  const val = document.getElementById('forgotMobile').value.trim();
+  if (!val) return;
+  const display = val.length >= 10 ? '+91 ••••• ' + val.slice(-5) : val;
+  document.getElementById('otpSentTo').textContent = display;
+  // clear any previous OTP
+  for (let i = 0; i < 6; i++) {
+    const b = document.getElementById('otp' + i);
+    b.value = '';
+    b.classList.remove('filled');
+  }
+  showForgotStep(2);
+  setTimeout(() => document.getElementById('otp0').focus(), 100);
+}
+
+function doResendOTP() {
+  for (let i = 0; i < 6; i++) {
+    const b = document.getElementById('otp' + i);
+    b.value = '';
+    b.classList.remove('filled');
+  }
+  document.getElementById('otp0').focus();
+}
+
+function otpInput(el, idx) {
+  // allow only single digit
+  el.value = el.value.replace(/\D/g, '').slice(-1);
+  el.classList.toggle('filled', el.value.length === 1);
+  if (el.value && idx < 5) {
+    document.getElementById('otp' + (idx + 1)).focus();
+  }
+  // auto-submit when all 6 filled
+  const all = Array.from({length: 6}, (_, i) => document.getElementById('otp' + i).value);
+  if (all.every(v => v)) {
+    setTimeout(() => goToDashboard(), 500);
+  }
+}
+
+function otpBack(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    document.getElementById('otp' + (idx - 1)).focus();
+  }
+}
+
+function togglePass(id, btn) {
+  const el = document.getElementById(id);
+  const hide = el.type === 'password';
+  el.type    = hide ? 'text' : 'password';
+  btn.textContent = hide ? '🙈' : '👁';
+}
+
+function doLogout() {
+  document.getElementById('authOverlay').style.display = '';
+  document.getElementById('bottomNav').style.display   = 'none';
+  showAuth('signin');
+}
+
+/* ══════════════════════════════════════════
+   BOTTOM NAV
+══════════════════════════════════════════ */
+function switchNav(page, el) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+
+  document.getElementById('dashboardScreen').style.display       = page === 'dashboard'    ? '' : 'none';
+  document.getElementById('tournamentsScreen').style.display     = page === 'tournaments'  ? '' : 'none';
+  document.getElementById('profileScreen').style.display         = page === 'profile'      ? '' : 'none';
+  document.getElementById('tournamentDetailScreen').style.display = 'none';
+  closeDropdown();
+
+  // Hide sport-switcher header on Profile (it has its own header)
+  document.querySelector('.app-header').style.display = page === 'profile' ? 'none' : '';
+
+  // FAB on dashboard + tournaments, hidden on profile
+  document.querySelector('.fab').style.display = page === 'profile' ? 'none' : '';
+
+  // Render tournaments fresh when switching to that tab
+  if (page === 'tournaments') renderTournaments();
+
+  // scroll screen back to top on tab switch
+  document.getElementById('screen').scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+applyTheme(sport);
+renderDashboard();
+// Start on auth — hide header until logged in
+document.querySelector('.app-header').style.display = 'none';
+
+/* ══════════════════════════════════════════
+   TOURNAMENT DETAIL — STATE & INIT
+══════════════════════════════════════════ */
+let currentDetailTab  = 'matches';
+let matchStatusFilter = 'all';
+let currentMatchIdx   = null;
+let selectedFormat    = null;
+let scheduleStep      = 1;
+let previewMatches    = [];
+
+function initTournament(t) {
+  if (!t.matches)         t.matches         = [];
+  if (!t.subAdmins)       t.subAdmins       = [];
+  if (!t.format)          t.format          = null;
+  if (!t.formatConfig)    t.formatConfig    = {};
+  if (!t.pointsTable)     t.pointsTable     = [];
+  if (!t.scheduleLocked)  t.scheduleLocked  = false;
+}
+
+function switchDetailTab(tab) {
+  currentDetailTab = tab;
+  renderTournamentDetail();
+  document.getElementById('detailBody').scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════
+   INFO STRIP (always visible, not a tab)
+══════════════════════════════════════════ */
+function renderInfoStrip() {
+  const t = currentTournament;
+  const badges = {
+    active:   '<span style="background:#064e3b;color:#6ee7b7;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;">Active</span>',
+    upcoming: '<span style="background:#1f2937;color:#9ca3af;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid #374151;">Upcoming</span>',
+    finished: '<span style="background:#1e3a5f;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;">Finished</span>'
+  };
+  const fmtNames = { league:'🔄 League', knockout:'⚡ Knockout', league_knockout:'🔄 League + Knockout', group_knockout:'👥 Group Stage + Knockout' };
+  const fmtLabel = t.format ? fmtNames[t.format] : (t.format_display || t.format || '');
+  const teamCount = (t.teams_list||[]).length || t.teamCount || 0;
+  const done = t.matches ? t.matches.filter(m=>m.status==='completed').length : 0;
+  const total = t.matches ? t.matches.length : 0;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  const progressHtml = total ? `
+    <div class="info-strip-progress">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#4b5563;margin-bottom:3px;">
+        <span>${done}/${total} matches played</span><span>${pct}%</span>
+      </div>
+      <div class="t-progress-bar"><div class="t-progress-fill" style="width:${pct}%;"></div></div>
+    </div>` : '';
+  const lockBadge = t.scheduleLocked ? '<span style="font-size:10px;background:rgba(110,231,183,0.1);color:#6ee7b7;border:1px solid rgba(110,231,183,0.25);padding:2px 8px;border-radius:8px;font-weight:700;">🔒 Locked</span>' : '';
+
+  document.getElementById('detailInfoStrip').innerHTML = `
+    <div class="info-strip">
+      <div class="info-strip-row">
+        <span class="info-strip-format">${fmtLabel ? fmtLabel + ' · ' : ''}${teamCount} Teams · ${t.stage}</span>
+        <div style="display:flex;align-items:center;gap:6px;">${lockBadge}${badges[t.status]||''}</div>
+      </div>
+      <div class="info-strip-meta">
+        <span>📍 ${t.venue}</span>
+        <span>📅 ${t.startDate}</span>
+      </div>
+      ${progressHtml}
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   TEAMS TAB
+══════════════════════════════════════════ */
+function renderDetailTeams() {
+  const t = currentTournament;
+  const teamsList = t.teams_list || [];
+  const teamsHtml = teamsList.length === 0
+    ? `<div class="empty-state" style="padding:20px 0;"><div class="empty-icon" style="font-size:36px;">👥</div><div class="empty-text" style="font-size:13px;">No teams added yet</div></div>`
+    : teamsList.map((team, idx) => `
+        <div class="team-card" onclick="openTeamDetail(${idx})">
+          <div>
+            <div class="team-card-name">${team.name}</div>
+            <div class="team-card-sub">👤 ${team.captain} · ${team.players.length} player${team.players.length !== 1 ? 's' : ''}</div>
+          </div>
+          <span style="font-size:18px;color:#4b5563;">›</span>
+        </div>`).join('');
+  document.getElementById('detailBody').innerHTML = `
+    <div style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:700;color:#e5e7eb;">Teams (${teamsList.length})</div>
+        ${t.createdByMe ? `<button class="card-btn" style="width:auto;padding:7px 14px;margin:0;font-size:12px;" onclick="openAddTeam()">+ Add Team</button>` : ''}
+      </div>
+      ${teamsHtml}
+      <div class="fab-spacer"></div>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   MATCHES TAB
+══════════════════════════════════════════ */
+function renderDetailMatches() {
+  const t = currentTournament;
+  const isAdmin = t.createdByMe;
+  const hasMatches = t.matches && t.matches.length > 0;
+
+  // No matches yet — show two creation options
+  if (!hasMatches) {
+    const noTeams = !t.teams_list || t.teams_list.length < 2;
+    document.getElementById('detailBody').innerHTML = `
+      <div style="padding:14px;">
+        ${noTeams && isAdmin ? `
+          <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:10px 14px;font-size:12px;color:#fbbf24;margin-bottom:16px;">
+            ⚠️ Add at least 2 teams before creating matches
+          </div>
+          <button class="card-btn" style="width:100%;" onclick="switchDetailTab('teams')">👥 Go to Teams →</button>
+        ` : isAdmin ? `
+          <div style="font-size:13px;font-weight:700;color:#e5e7eb;margin-bottom:14px;">How do you want to create matches?</div>
+          <div class="match-create-option" onclick="openGenerateSchedule()">
+            <div class="match-create-option-icon">🎲</div>
+            <div class="match-create-option-name">Auto-Generate</div>
+            <div class="match-create-option-desc">Pick a format (League, Knockout, etc.) and let the app generate all fixtures instantly with a random draw.</div>
+          </div>
+          <div class="match-create-option" onclick="openAddMatch()">
+            <div class="match-create-option-icon">✏️</div>
+            <div class="match-create-option-name">Create Manually</div>
+            <div class="match-create-option-desc">Add matches one by one — pick teams, round, date, and venue yourself. Full control.</div>
+          </div>
+        ` : `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No matches scheduled yet</div></div>`}
+        <div class="fab-spacer"></div>
+      </div>
+    `;
+    return;
+  }
+
+  // Has matches — show grouped by round
+  const all = t.matches;
+  const live = all.filter(m => m.status === 'live');
+  const upcoming = all.filter(m => m.status === 'upcoming');
+  const completed = all.filter(m => m.status === 'completed');
+  const filtered = matchStatusFilter === 'all' ? all : matchStatusFilter === 'live' ? live : matchStatusFilter === 'upcoming' ? upcoming : completed;
+
+  // Group filtered matches by round (preserve insertion order of rounds)
+  const roundOrder = [...new Set(all.map(m => m.round))];
+  const groups = {};
+  filtered.forEach(m => {
+    if (!groups[m.round]) groups[m.round] = [];
+    groups[m.round].push(m);
+  });
+
+  const groupedHtml = roundOrder.filter(r => groups[r]).map(round => `
+    <div class="round-group-header">
+      <span class="round-group-label">${round}</span>
+      <span class="round-group-count">${groups[round].length} match${groups[round].length!==1?'es':''}</span>
+    </div>
+    ${groups[round].map(m => buildMatchSlot(m, all.indexOf(m))).join('')}
+  `).join('');
+
+  const emptyHtml = filtered.length === 0
+    ? `<div class="empty-state" style="padding:16px 0;"><div class="empty-icon" style="font-size:32px;">📭</div><div class="empty-text">No ${matchStatusFilter} matches</div></div>`
+    : groupedHtml;
+
+  const filterBtns = [
+    { key:'all',       label:`All (${all.length})` },
+    { key:'live',      label:`🔴 Live (${live.length})` },
+    { key:'upcoming',  label:`Soon (${upcoming.length})` },
+    { key:'completed', label:`Done (${completed.length})` },
+  ].map(f => `<button style="flex-shrink:0;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:${matchStatusFilter===f.key?'var(--sp)':'#1f2937'};color:${matchStatusFilter===f.key?'#111':'#6b7280'};" onclick="filterMatches('${f.key}')">${f.label}</button>`).join('');
+
+  const lockBanner = t.scheduleLocked
+    ? `<div class="lock-banner" style="margin-bottom:12px;">🔒 Schedule is locked — scores can still be updated. Use ⋮ menu to regenerate.</div>`
+    : '';
+  const addBtn = isAdmin
+    ? `<button class="card-btn" style="width:auto;padding:7px 14px;margin:0;font-size:12px;" onclick="openAddMatch()">+ Add Match</button>`
+    : '';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div style="padding:14px;">
+      ${lockBanner}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;">${filterBtns}</div>
+        ${addBtn}
+      </div>
+      ${emptyHtml}
+      <div class="fab-spacer"></div>
+    </div>
+  `;
+}
+
+function filterMatches(f) {
+  matchStatusFilter = f;
+  renderDetailMatches();
+}
+
+function buildMatchSlot(m, idx) {
+  const statusBadge = m.status === 'live'
+    ? '<span class="badge-live">● LIVE</span>'
+    : m.status === 'completed'
+    ? '<span class="badge-ft">FT</span>'
+    : '<span class="badge-upcoming">SOON</span>';
+
+  const isAdmin = currentTournament.createdByMe || (currentTournament.subAdmins && currentTournament.subAdmins.length > 0);
+  const actionBtn = isAdmin && m.status !== 'completed'
+    ? `<button class="card-btn" style="width:auto;padding:4px 10px;margin:0;font-size:11px;" onclick="event.stopPropagation();openScoreEntry(${idx})">${m.status === 'live' ? '📊 Update' : '▶ Start'}</button>`
+    : '';
+
+  let scoreInline = '';
+  if (m.status === 'live' || m.status === 'completed') {
+    if (sport === 'cricket') {
+      scoreInline = `<div style="font-size:11px;color:#9ca3af;margin-top:7px;padding-top:7px;border-top:1px solid #1f2937;">${m.teamA}: <b style="color:#e5e7eb;">${m.scoreA||'—'}</b> &nbsp;|&nbsp; ${m.teamB}: <b style="color:#e5e7eb;">${m.scoreB||'—'}</b></div>`;
+    }
+  }
+
+  return `
+    <div class="match-slot" onclick="openMatchDetail(${idx})">
+      <div class="match-slot-header">
+        <span class="match-slot-round">${m.round}</span>
+        <div style="display:flex;align-items:center;gap:6px;">${actionBtn}${statusBadge}</div>
+      </div>
+      <div class="match-slot-teams">
+        <span class="match-slot-team">${m.teamA}</span>
+        ${(m.status === 'live' || m.status === 'completed') && sport !== 'cricket'
+          ? `<span class="match-slot-score">${m.scoreA ?? 0} – ${m.scoreB ?? 0}</span>`
+          : `<span class="match-slot-vs">VS</span>`}
+        <span class="match-slot-team right">${m.teamB}</span>
+      </div>
+      ${scoreInline}
+      <div class="match-slot-info">
+        📍 ${m.venue || 'Venue TBD'}${m.date ? ' · 📅 ' + m.date : ''}
+        ${m.result ? `<br><span style="color:#6ee7b7;font-weight:600;">🏆 ${m.result}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════
+   MATCH DETAIL PANEL
+══════════════════════════════════════════ */
+function openMatchDetail(idx) {
+  currentMatchIdx = idx;
+  const m = currentTournament.matches[idx];
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('stepDots').innerHTML = '';
+  document.getElementById('panelTitle').textContent = m.round;
+  const isAdmin = currentTournament.createdByMe;
+  const statusBadge = m.status === 'live' ? '<span class="badge-live">● LIVE</span>' : m.status === 'completed' ? '<span class="badge-ft">FT</span>' : '<span class="badge-upcoming">SOON</span>';
+
+  let scoreBlock = '';
+  if (m.status === 'completed' || m.status === 'live') {
+    if (sport === 'cricket') {
+      scoreBlock = `<div style="background:#1a2235;border-radius:14px;border:1px solid #1f2937;padding:14px;text-align:center;margin-bottom:14px;">
+        <div style="font-size:13px;color:#e5e7eb;">${m.teamA}: <b>${m.scoreA || '—'}</b></div>
+        <div style="font-size:13px;color:#e5e7eb;margin-top:6px;">${m.teamB}: <b>${m.scoreB || '—'}</b></div>
+        ${m.liveNote ? `<div style="color:#fbbf24;font-size:11px;margin-top:8px;background:rgba(251,191,36,0.08);border-radius:6px;padding:4px 8px;">${m.liveNote}</div>` : ''}
+        ${m.result ? `<div style="color:#6ee7b7;font-size:12px;font-weight:600;margin-top:8px;">🏆 ${m.result}</div>` : ''}
+      </div>`;
+    } else {
+      scoreBlock = `<div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:40px;font-weight:900;color:#fff;">${m.scoreA ?? 0} – ${m.scoreB ?? 0}</div>
+        ${m.result ? `<div style="color:#6ee7b7;font-size:12px;font-weight:600;margin-top:6px;">🏆 ${m.result}</div>` : ''}
+      </div>`;
+    }
+  }
+
+  document.getElementById('stepContent').innerHTML = `
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:17px;font-weight:800;color:#fff;">${m.teamA}</div>
+      <div style="font-size:12px;color:#6b7280;margin:6px 0;">vs</div>
+      <div style="font-size:17px;font-weight:800;color:#fff;">${m.teamB}</div>
+      <div style="margin-top:10px;">${statusBadge}</div>
+    </div>
+    ${scoreBlock}
+    <div style="background:#1a2235;border-radius:12px;border:1px solid #1f2937;padding:12px;font-size:12px;color:#6b7280;margin-bottom:14px;">
+      <div>📍 ${m.venue || 'Venue TBD'}</div>
+      ${m.date ? `<div style="margin-top:4px;">📅 ${m.date}</div>` : ''}
+    </div>
+    ${isAdmin ? `<button class="btn-primary" onclick="openScoreEntry(${idx})">${m.status === 'upcoming' ? '▶ Start & Enter Score' : '📊 Update Score'}</button>` : ''}
+    <button class="btn-secondary" onclick="closeCreate()">Close</button>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   SCORE ENTRY
+══════════════════════════════════════════ */
+function openScoreEntry(idx) {
+  currentMatchIdx = idx;
+  const m = currentTournament.matches[idx];
+  document.getElementById('panelTitle').textContent = 'Enter Score';
+  document.getElementById('stepDots').innerHTML = '';
+
+  let scoreHtml = '';
+  if (sport === 'cricket') {
+    scoreHtml = `
+      <p style="font-size:12px;color:#6b7280;text-align:center;margin-bottom:14px;">Enter score as <b style="color:#e5e7eb;">runs-wkts (overs)</b></p>
+      <div class="f-group">
+        <label class="f-label">${m.teamA}</label>
+        <input class="f-input" id="scoreA" placeholder="e.g. 178-5 (20.0)" value="${m.scoreA || ''}" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">${m.teamB}</label>
+        <input class="f-input" id="scoreB" placeholder="e.g. 120-3 (15.2)" value="${m.scoreB || ''}" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">Live Note <span style="color:#6b7280;font-weight:400;">(optional)</span></label>
+        <input class="f-input" id="scoreLiveNote" placeholder="e.g. Need 59 in 30 balls" value="${m.liveNote || ''}" />
+      </div>`;
+  } else {
+    const label = sport === 'volleyball' ? 'Sets Won' : 'Games Won';
+    scoreHtml = `
+      <p style="font-size:12px;color:#6b7280;text-align:center;margin-bottom:16px;">${label}</p>
+      <div class="score-entry-row">
+        <span class="score-entry-team">${m.teamA}</span>
+        <input class="score-entry-input" id="scoreA" type="number" min="0" max="9" value="${m.scoreA ?? ''}" placeholder="0" />
+        <span class="score-sep">–</span>
+        <input class="score-entry-input" id="scoreB" type="number" min="0" max="9" value="${m.scoreB ?? ''}" placeholder="0" />
+        <span class="score-entry-team right" style="text-align:right;">${m.teamB}</span>
+      </div>`;
+  }
+
+  document.getElementById('stepContent').innerHTML = `
+    ${scoreHtml}
+    <div class="f-group">
+      <label class="f-label">Match Status</label>
+      <select class="f-select" id="matchStatus">
+        <option value="live"      ${m.status==='live'?'selected':''}>🔴 Live (in progress)</option>
+        <option value="completed" ${m.status==='completed'?'selected':''}>✅ Completed</option>
+        <option value="upcoming"  ${m.status==='upcoming'?'selected':''}>⏳ Upcoming</option>
+      </select>
+    </div>
+    <div class="f-group" id="winnerWrap">
+      <label class="f-label">Winner <span style="color:#6b7280;font-weight:400;">(if completed)</span></label>
+      <select class="f-select" id="matchWinner">
+        <option value="">— Select Winner —</option>
+        <option value="${m.teamA}" ${m.result&&m.result.includes(m.teamA)?'selected':''}>${m.teamA}</option>
+        <option value="${m.teamB}" ${m.result&&m.result.includes(m.teamB)?'selected':''}>${m.teamB}</option>
+        ${sport!=='cricket'?'<option value="draw">Draw</option>':''}
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveScore(${idx})">💾 Save Score</button>
+    <button class="btn-secondary" onclick="openMatchDetail(${idx})">← Back</button>
+  `;
+}
+
+function saveScore(idx) {
+  const m = currentTournament.matches[idx];
+  m.scoreA  = document.getElementById('scoreA').value.trim() || null;
+  m.scoreB  = document.getElementById('scoreB').value.trim() || null;
+  m.status  = document.getElementById('matchStatus').value;
+  if (sport === 'cricket' && document.getElementById('scoreLiveNote')) {
+    m.liveNote = document.getElementById('scoreLiveNote').value.trim() || null;
+  }
+  const winner = document.getElementById('matchWinner').value;
+  m.result = winner === 'draw' ? 'Match Drawn' : winner ? `${winner} won` : null;
+
+  if (m.status === 'completed' && (currentTournament.format === 'league' || currentTournament.format === 'league_knockout' || currentTournament.format === 'group_knockout')) {
+    calculatePointsTable(currentTournament);
+  }
+  const completed = currentTournament.matches.filter(x => x.status === 'completed').length;
+  currentTournament.matchesPlayed = completed;
+  currentTournament.totalMatches  = currentTournament.matches.length;
+  closeCreate();
+  setTimeout(() => { showToast('✅ Score saved!'); renderDetailMatches(); }, 350);
+}
+
+/* ══════════════════════════════════════════
+   POINTS TABLE CALC
+══════════════════════════════════════════ */
+function calculatePointsTable(t) {
+  const cfg = t.formatConfig || {};
+  const ptsWin = cfg.pointsWin ?? 3, ptsDraw = cfg.pointsDraw ?? 1, ptsLoss = cfg.pointsLoss ?? 0;
+  const table = {};
+  (t.teams_list || []).forEach(team => { table[team.name] = { P:0, W:0, L:0, D:0, Pts:0 }; });
+  const koRounds = ['QF','SF','Final'];
+  t.matches.filter(m => m.status==='completed' && m.result && !koRounds.includes(m.round)).forEach(m => {
+    const a = table[m.teamA], b = table[m.teamB];
+    if (!a || !b) return;
+    a.P++; b.P++;
+    if (m.result==='Match Drawn') { a.D++; a.Pts+=ptsDraw; b.D++; b.Pts+=ptsDraw; }
+    else if (m.result.includes(m.teamA)) { a.W++; a.Pts+=ptsWin; b.L++; b.Pts+=ptsLoss; }
+    else if (m.result.includes(m.teamB)) { b.W++; b.Pts+=ptsWin; a.L++; a.Pts+=ptsLoss; }
+  });
+  t.pointsTable = Object.entries(table).map(([name,s])=>({name,...s})).sort((a,b)=>b.Pts-a.Pts||b.W-a.W);
+}
+
+/* ══════════════════════════════════════════
+   STANDINGS TAB (table + bracket combined)
+══════════════════════════════════════════ */
+function renderStandings() {
+  const t = currentTournament;
+  const hasLeague  = ['league','league_knockout','group_knockout'].includes(t.format);
+  const hasKnockout = ['knockout','league_knockout','group_knockout'].includes(t.format);
+  let html = '<div style="padding:14px;">';
+
+  if (hasLeague) {
+    calculatePointsTable(t);
+    const qualify = t.formatConfig && t.formatConfig.qualifyCount ? parseInt(t.formatConfig.qualifyCount) : 0;
+    const rows = (t.pointsTable || []).map((row, i) => `
+      <tr class="${i<qualify?'pts-qualify-row':''}">
+        <td>${i<qualify?'<span style="color:#6ee7b7;font-size:10px;font-weight:800;">Q </span>':''}${i+1}. ${row.name}</td>
+        <td>${row.P}</td><td>${row.W}</td><td>${row.L}</td><td>${row.D}</td>
+        <td class="pts-col">${row.Pts}</td>
+      </tr>`).join('');
+    html += `
+      <div style="font-size:13px;font-weight:800;color:#e5e7eb;margin-bottom:10px;">Points Table</div>
+      <div style="background:#1a2235;border-radius:16px;border:1px solid #1f2937;padding:14px;overflow-x:auto;margin-bottom:6px;">
+        <table class="pts-table">
+          <thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>D</th><th style="color:var(--sp);">Pts</th></tr></thead>
+          <tbody>${rows||'<tr><td colspan="6" style="text-align:center;color:#4b5563;padding:16px;">No matches played yet</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${qualify?`<div style="font-size:11px;color:#6ee7b7;margin-bottom:4px;background:rgba(110,231,183,0.07);border-radius:8px;padding:6px;text-align:center;">Top ${qualify} teams qualify for knockout</div>`:''}
+      <div style="font-size:10px;color:#374151;text-align:center;margin-bottom:20px;">Win=${t.formatConfig.pointsWin??3}pts · Draw=${t.formatConfig.pointsDraw??1}pt · Loss=${t.formatConfig.pointsLoss??0}pts</div>
+    `;
+  }
+
+  if (hasKnockout) {
+    const matches = t.matches || [];
+    const koRounds = ['QF','SF','Final'];
+    const rounds = {};
+    matches.filter(m => koRounds.includes(m.round)).forEach(m => {
+      if (!rounds[m.round]) rounds[m.round] = [];
+      rounds[m.round].push(m);
+    });
+    const orderedRounds = koRounds.filter(r => rounds[r]);
+    if (orderedRounds.length) {
+      const roundsHtml = orderedRounds.map(round => `
+        <div class="bracket-round-col">
+          <div class="bracket-round-label">${round}</div>
+          ${rounds[round].map(m => {
+            const gi = matches.indexOf(m);
+            const aWon = m.result && m.result.includes(m.teamA) && !m.result.includes(m.teamB);
+            const bWon = m.result && m.result.includes(m.teamB) && !m.result.includes(m.teamA);
+            return `<div class="bracket-match" onclick="openMatchDetail(${gi})">
+              <div class="bracket-team ${!m.teamA||m.teamA==='TBD'?'tbd':''} ${aWon?'winner':''}"><span>${m.teamA||'TBD'}</span>${m.scoreA!=null?`<span class="bracket-team-score">${m.scoreA}</span>`:''}</div>
+              <div class="bracket-team ${!m.teamB||m.teamB==='TBD'?'tbd':''} ${bWon?'winner':''}"><span>${m.teamB||'TBD'}</span>${m.scoreB!=null?`<span class="bracket-team-score">${m.scoreB}</span>`:''}</div>
+            </div>`;
+          }).join('')}
+        </div>`).join('');
+      html += `
+        <div style="font-size:13px;font-weight:800;color:#e5e7eb;margin-bottom:10px;">Knockout Bracket</div>
+        <div class="bracket-wrap"><div class="bracket-rounds">${roundsHtml}</div></div>
+      `;
+    } else {
+      html += `<div style="font-size:13px;font-weight:800;color:#e5e7eb;margin-bottom:10px;">Knockout Bracket</div>
+        <div style="text-align:center;padding:16px 0;color:#4b5563;font-size:12px;">Bracket fills in once league phase is complete</div>`;
+    }
+  }
+
+  html += '<div class="fab-spacer"></div></div>';
+  document.getElementById('detailBody').innerHTML = html;
+}
+
+/* ══════════════════════════════════════════
+   SCHEDULE GENERATOR  (3 steps: Format → Configure → Preview & Lock)
+══════════════════════════════════════════ */
+function openGenerateSchedule() {
+  selectedFormat = null;
+  scheduleStep   = 1;
+  previewMatches = [];
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  renderScheduleStep();
+}
+
+function renderScheduleStep() {
+  document.getElementById('stepDots').innerHTML = [1,2,3].map(i =>
+    `<div class="step-dot ${i===scheduleStep?'active':i<scheduleStep?'done':''}"></div>`).join('');
+
+  if (scheduleStep === 1) {
+    document.getElementById('panelTitle').textContent = 'Tournament Format';
+    const formats = [
+      { key:'league',          icon:'🔄', name:'League (Round Robin)',   desc:'Every team plays each other. Points table decides the winner.' },
+      { key:'knockout',        icon:'⚡', name:'Knockout Bracket',       desc:'Single elimination. Lose once and you\'re out. QF → SF → Final.' },
+      { key:'league_knockout', icon:'🏟', name:'League + Knockout',      desc:'League phase first, top teams enter a knockout bracket.' },
+      { key:'group_knockout',  icon:'👥', name:'Group Stage + Knockout', desc:'Teams split into groups, play within groups, then knockout.' },
+    ];
+    document.getElementById('stepContent').innerHTML = `
+      ${formats.map(f => `
+        <div class="format-card ${selectedFormat===f.key?'selected':''}" onclick="selectFormat('${f.key}')">
+          <span class="format-icon">${f.icon}</span>
+          <div><div class="format-name">${f.name}</div><div class="format-desc">${f.desc}</div></div>
+        </div>`).join('')}
+      <button class="btn-primary" onclick="scheduleNext()" ${!selectedFormat?'disabled':''}>Configure →</button>
+      <button class="btn-secondary" onclick="closeCreate()">Cancel</button>
+    `;
+
+  } else if (scheduleStep === 2) {
+    document.getElementById('panelTitle').textContent = 'Configure Schedule';
+    const teamCount = (currentTournament.teams_list || []).length;
+    let configHtml = '';
+    if (selectedFormat === 'league') {
+      configHtml = `
+        <div class="f-group"><label class="f-label">Rounds</label>
+          <select class="f-select" id="cfgRounds">
+            <option value="1">Single Round Robin — each pair plays once</option>
+            <option value="2">Double Round Robin — each pair plays twice</option>
+          </select></div>
+        <div class="f-section-label">Points System</div>
+        <div class="f-grid-3">
+          <div class="f-group"><label class="f-label">Win</label><input class="f-input" id="cfgPtsWin" type="number" value="3" min="0"/></div>
+          <div class="f-group"><label class="f-label">Draw</label><input class="f-input" id="cfgPtsDraw" type="number" value="1" min="0"/></div>
+          <div class="f-group"><label class="f-label">Loss</label><input class="f-input" id="cfgPtsLoss" type="number" value="0" min="0"/></div>
+        </div>`;
+    } else if (selectedFormat === 'knockout') {
+      const stages = teamCount >= 8 ? ['QF','SF','Final'] : teamCount >= 4 ? ['SF','Final'] : ['Final'];
+      configHtml = `
+        <div class="f-group"><label class="f-label">Start From Stage</label>
+          <select class="f-select" id="cfgFromStage">${stages.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div class="f-group"><label class="f-label">Draw Type</label>
+          <select class="f-select" id="cfgDraw">
+            <option value="random">🎲 Random Draw</option>
+            <option value="seeded">🏅 Seeded (order added)</option>
+          </select></div>`;
+    } else if (selectedFormat === 'league_knockout') {
+      configHtml = `
+        <div class="f-section-label">League Phase</div>
+        <div class="f-group"><label class="f-label">Rounds</label>
+          <select class="f-select" id="cfgRounds">
+            <option value="1">Single Round Robin</option>
+            <option value="2">Double Round Robin</option>
+          </select></div>
+        <div class="f-grid-3">
+          <div class="f-group"><label class="f-label">Win</label><input class="f-input" id="cfgPtsWin" type="number" value="3" min="0"/></div>
+          <div class="f-group"><label class="f-label">Draw</label><input class="f-input" id="cfgPtsDraw" type="number" value="1" min="0"/></div>
+          <div class="f-group"><label class="f-label">Loss</label><input class="f-input" id="cfgPtsLoss" type="number" value="0" min="0"/></div>
+        </div>
+        <div class="f-section-label">Knockout Phase</div>
+        <div class="f-group"><label class="f-label">Teams That Qualify</label>
+          <select class="f-select" id="cfgQualify">
+            <option value="4">Top 4 → SF</option>
+            <option value="2">Top 2 → Final</option>
+            ${teamCount>=8?'<option value="8">Top 8 → QF</option>':''}
+          </select></div>`;
+    } else if (selectedFormat === 'group_knockout') {
+      configHtml = `
+        <div class="f-group"><label class="f-label">Number of Groups</label>
+          <select class="f-select" id="cfgGroups"><option value="2">2 Groups</option><option value="4">4 Groups</option></select></div>
+        <div class="f-group"><label class="f-label">Teams Advancing Per Group</label>
+          <select class="f-select" id="cfgAdvance"><option value="1">Top 1 per group</option><option value="2">Top 2 per group</option></select></div>
+        <div class="f-group"><label class="f-label">Draw Type</label>
+          <select class="f-select" id="cfgDraw">
+            <option value="random">🎲 Random Draw</option>
+            <option value="seeded">🏅 Seeded</option>
+          </select></div>`;
+    }
+    const fmtLabel = { league:'🔄 League', knockout:'⚡ Knockout', league_knockout:'🏟 League + Knockout', group_knockout:'👥 Group Stage + Knockout' };
+    document.getElementById('stepContent').innerHTML = `
+      <div style="background:var(--sp-bg);border:1px solid var(--sp-border);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--sp);font-weight:600;">
+        ${fmtLabel[selectedFormat]} · ${teamCount} Teams
+      </div>
+      ${configHtml}
+      <button class="btn-primary" onclick="buildPreview()">Preview Fixtures →</button>
+      <button class="btn-secondary" onclick="scheduleStep=1;renderScheduleStep()">← Back</button>
+    `;
+
+  } else if (scheduleStep === 3) {
+    document.getElementById('panelTitle').textContent = 'Preview & Confirm';
+    // Group preview by round
+    const rounds = {};
+    const roundOrder = [...new Set(previewMatches.map(m => m.round))];
+    previewMatches.forEach(m => { if (!rounds[m.round]) rounds[m.round] = []; rounds[m.round].push(m); });
+
+    const previewHtml = roundOrder.map(round => `
+      <div class="round-group-header"><span class="round-group-label">${round}</span><span class="round-group-count">${rounds[round].length} matches</span></div>
+      <div style="background:#1a2235;border-radius:12px;border:1px solid #1f2937;padding:4px 14px;margin-bottom:8px;">
+        ${rounds[round].map(m => `
+          <div class="preview-match">
+            <span class="preview-match-teams">${m.teamA} <span style="color:#4b5563;font-weight:400;">vs</span> ${m.teamB}</span>
+            ${m.teamA==='TBD'?'<span style="font-size:10px;color:#4b5563;">Fills after league</span>':''}
+          </div>`).join('')}
+      </div>`).join('');
+
+    document.getElementById('stepContent').innerHTML = `
+      <div style="font-size:12px;color:#6b7280;margin-bottom:14px;">
+        <b style="color:#e5e7eb;">${previewMatches.length} matches</b> will be created. Once confirmed, the schedule is locked.
+      </div>
+      ${previewHtml}
+      <button class="btn-primary" style="margin-top:8px;" onclick="confirmAndLockSchedule()">✅ Confirm & Lock Schedule</button>
+      <button class="btn-secondary" onclick="scheduleStep=2;renderScheduleStep()">← Back</button>
+    `;
+  }
+}
+
+function selectFormat(f) { selectedFormat = f; renderScheduleStep(); }
+function scheduleNext()   { if (selectedFormat) { scheduleStep = 2; renderScheduleStep(); } }
+
+function buildPreview() {
+  const t = currentTournament;
+  const teams = (t.teams_list || []).map(tm => tm.name);
+  const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
+  const cfg = {};
+  if (selectedFormat === 'league') {
+    cfg.rounds=parseInt(get('cfgRounds'))||1; cfg.pointsWin=parseInt(get('cfgPtsWin'))||3; cfg.pointsDraw=parseInt(get('cfgPtsDraw'))||1; cfg.pointsLoss=parseInt(get('cfgPtsLoss'))||0;
+  } else if (selectedFormat === 'knockout') {
+    cfg.fromStage=get('cfgFromStage')||'QF'; cfg.draw=get('cfgDraw')||'random';
+  } else if (selectedFormat === 'league_knockout') {
+    cfg.rounds=parseInt(get('cfgRounds'))||1; cfg.pointsWin=parseInt(get('cfgPtsWin'))||3; cfg.pointsDraw=parseInt(get('cfgPtsDraw'))||1; cfg.pointsLoss=parseInt(get('cfgPtsLoss'))||0; cfg.qualifyCount=parseInt(get('cfgQualify'))||4;
+  } else if (selectedFormat === 'group_knockout') {
+    cfg.groups=parseInt(get('cfgGroups'))||2; cfg.advance=parseInt(get('cfgAdvance'))||2; cfg.draw=get('cfgDraw')||'random';
+  }
+  // Store config for later use at confirm step
+  window._pendingCfg = cfg;
+  previewMatches = generateFixtures(teams, selectedFormat, cfg);
+  scheduleStep = 3;
+  renderScheduleStep();
+}
+
+function confirmAndLockSchedule() {
+  const t = currentTournament;
+  const cfg = window._pendingCfg || {};
+  t.format        = selectedFormat;
+  t.formatConfig  = cfg;
+  t.matches       = previewMatches;
+  t.totalMatches  = t.matches.length;
+  t.matchesPlayed = 0;
+  t.scheduleLocked = true;
+  if (['league','league_knockout','group_knockout'].includes(selectedFormat)) calculatePointsTable(t);
+  closeCreate();
+  currentDetailTab = 'matches';
+  setTimeout(() => { showToast('✅ Schedule locked! ' + t.matches.length + ' matches created.'); renderTournamentDetail(); }, 350);
+}
+
+function openRegenerateWarning() {
+  closeDropdown();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('stepDots').innerHTML = '';
+  document.getElementById('panelTitle').textContent = '⚠️ Regenerate Schedule';
+  const hasScores = currentTournament.matches && currentTournament.matches.some(m => m.status !== 'upcoming');
+  document.getElementById('stepContent').innerHTML = `
+    <div style="text-align:center;padding:10px 0 20px;">
+      <div style="font-size:48px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:14px;font-weight:700;color:#e5e7eb;margin-bottom:8px;">Are you sure?</div>
+      <div style="font-size:12px;color:#6b7280;line-height:1.5;">
+        This will <b style="color:#ef4444;">delete all ${currentTournament.matches?currentTournament.matches.length:0} matches</b>${hasScores?' including all scores entered so far':''} and create a new schedule from scratch.
+      </div>
+    </div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#ef4444,#dc2626);margin-bottom:8px;" onclick="doRegenerate()">Yes, Regenerate</button>
+    <button class="btn-secondary" onclick="closeCreate()">Cancel</button>
+  `;
+}
+
+function doRegenerate() {
+  currentTournament.matches = [];
+  currentTournament.scheduleLocked = false;
+  currentTournament.format = null;
+  currentTournament.formatConfig = {};
+  currentTournament.pointsTable = [];
+  closeCreate();
+  currentDetailTab = 'matches';
+  setTimeout(() => { showToast('Schedule cleared. Generate a new one.'); renderTournamentDetail(); }, 350);
+}
+
+/* ══════════════════════════════════════════
+   FIXTURE GENERATION
+══════════════════════════════════════════ */
+function generateFixtures(teams, format, cfg) {
+  const matches = [];
+  let id = 1;
+  const venue = currentTournament.venue || '';
+
+  function newMatch(teamA, teamB, round) {
+    return { id: id++, teamA, teamB, round, status: 'upcoming', venue, date: '', scoreA: null, scoreB: null, result: null, liveNote: null };
+  }
+  function addKnockoutTail(stage) {
+    if (stage === 'QF') { for(let i=0;i<2;i++) matches.push(newMatch('TBD','TBD','SF')); matches.push(newMatch('TBD','TBD','Final')); }
+    else if (stage === 'SF') { matches.push(newMatch('TBD','TBD','Final')); }
+  }
+
+  if (format === 'league') {
+    roundRobin(teams, cfg.rounds||1).forEach(([a,b]) => matches.push(newMatch(a,b,'League')));
+
+  } else if (format === 'knockout') {
+    const seeded = cfg.draw === 'random' ? shuffle([...teams]) : [...teams];
+    const stage  = cfg.fromStage || (teams.length >= 8 ? 'QF' : teams.length >= 4 ? 'SF' : 'Final');
+    for (let i = 0; i < seeded.length; i += 2) matches.push(newMatch(seeded[i]||'TBD', seeded[i+1]||'TBD', stage));
+    addKnockoutTail(stage);
+
+  } else if (format === 'league_knockout') {
+    roundRobin(teams, cfg.rounds||1).forEach(([a,b]) => matches.push(newMatch(a,b,'League')));
+    const q = cfg.qualifyCount || 4;
+    const koStage = q >= 8 ? 'QF' : q >= 4 ? 'SF' : 'Final';
+    for (let i = 0; i < Math.floor(q/2); i++) matches.push(newMatch('TBD','TBD',koStage));
+    addKnockoutTail(koStage);
+
+  } else if (format === 'group_knockout') {
+    const seeded   = cfg.draw === 'random' ? shuffle([...teams]) : [...teams];
+    const groups   = cfg.groups || 2;
+    const perGroup = Math.ceil(seeded.length / groups);
+    chunkArray(seeded, perGroup).forEach((grp, gi) => {
+      roundRobin(grp, 1).forEach(([a,b]) => matches.push(newMatch(a,b,`Group ${String.fromCharCode(65+gi)}`)));
+    });
+    const advTotal = groups * (cfg.advance || 2);
+    const koStage  = advTotal >= 8 ? 'QF' : advTotal >= 4 ? 'SF' : 'Final';
+    for (let i = 0; i < Math.floor(advTotal/2); i++) matches.push(newMatch('TBD','TBD',koStage));
+    addKnockoutTail(koStage);
+  }
+  return matches;
+}
+
+function roundRobin(teams, rounds) {
+  const pairs = [];
+  const n = teams.length;
+  for (let r = 0; r < (rounds||1); r++) {
+    for (let i = 0; i < n-1; i++) {
+      for (let j = i+1; j < n; j++) {
+        pairs.push(r === 0 ? [teams[i], teams[j]] : [teams[j], teams[i]]);
+      }
+    }
+  }
+  return pairs;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function chunkArray(arr, size) {
+  const chunks = [];
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i+size));
+  return chunks;
+}
+
+/* ══════════════════════════════════════════
+   SUB-ADMIN MANAGEMENT
+══════════════════════════════════════════ */
+function openManageAdmins() {
+  closeDropdown();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('stepDots').innerHTML = '';
+  renderAdminPanel();
+}
+
+function renderAdminPanel() {
+  const t = currentTournament;
+  const admins = t.subAdmins || [];
+  document.getElementById('panelTitle').textContent = 'Score Admins';
+  document.getElementById('stepContent').innerHTML = `
+    <p style="font-size:12px;color:#6b7280;margin-bottom:14px;">Score admins can enter and update match scores for this tournament.</p>
+    <div style="margin-bottom:16px;">
+      ${admins.length === 0
+        ? `<div style="text-align:center;padding:14px 0;color:#4b5563;font-size:13px;">No score admins yet.</div>`
+        : admins.map((a,i) => `
+            <div class="admin-chip">
+              <div><div class="admin-chip-name">${a.name}</div><div class="admin-chip-phone">${a.phone||'No phone'}</div></div>
+              <button class="admin-chip-remove" onclick="removeAdmin(${i})">✕</button>
+            </div>`).join('')}
+    </div>
+    <div class="f-section-label">Add Score Admin</div>
+    <div class="f-group"><label class="f-label">Name <span style="color:#ef4444;">*</span></label><input class="f-input" id="adminName" type="text" placeholder="e.g. Ravi Kumar"/></div>
+    <div class="f-group"><label class="f-label">Phone</label><input class="f-input" id="adminPhone" type="tel" placeholder="+91 98765 43210"/></div>
+    <button class="btn-primary" onclick="addAdmin()">+ Add Admin</button>
+    <button class="btn-secondary" onclick="closeCreate()">Close</button>
+  `;
+}
+
+function addAdmin() {
+  const name = document.getElementById('adminName').value.trim();
+  const phone = document.getElementById('adminPhone').value.trim();
+  if (!name) { document.getElementById('adminName').focus(); return; }
+  if (!currentTournament.subAdmins) currentTournament.subAdmins = [];
+  currentTournament.subAdmins.push({ name, phone });
+  showToast('✅ Admin added!');
+  renderAdminPanel();
+}
+
+function removeAdmin(idx) {
+  currentTournament.subAdmins.splice(idx, 1);
+  renderAdminPanel();
+}
+
+/* ══════════════════════════════════════════
+   MANUAL MATCH CREATION
+══════════════════════════════════════════ */
+function openAddMatch(keepOpen) {
+  const t = currentTournament;
+  const teamsList = t.teams_list || [];
+  const hasTeams = teamsList.length >= 2;
+  const teamOptions = hasTeams
+    ? teamsList.map(tm => `<option value="${tm.name}">${tm.name}</option>`).join('')
+    : '';
+  const teamAInput = hasTeams
+    ? `<select class="f-select" id="newMatchTeamA"><option value="">— Select Team A —</option>${teamOptions}</select>`
+    : `<input class="f-input" id="newMatchTeamA" type="text" placeholder="e.g. Bangalore Blasters" />`;
+  const teamBInput = hasTeams
+    ? `<select class="f-select" id="newMatchTeamB"><option value="">— Select Team B —</option>${teamOptions}</select>`
+    : `<input class="f-input" id="newMatchTeamB" type="text" placeholder="e.g. Mysuru Kings" />`;
+
+  const knownRounds = ['League','Group A','Group B','Group C','Group D','QF','SF','Final'];
+  const existingRounds = t.matches ? [...new Set(t.matches.map(m=>m.round))] : [];
+  const allRounds = [...new Set([...existingRounds, ...knownRounds])];
+
+  if (!keepOpen) {
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('panel').classList.add('open');
+  }
+  document.getElementById('stepDots').innerHTML = '';
+  document.getElementById('panelTitle').textContent = 'Add Match';
+  document.getElementById('stepContent').innerHTML = `
+    <div class="f-group"><label class="f-label">Team A <span style="color:#ef4444;">*</span></label>${teamAInput}</div>
+    <div class="f-group"><label class="f-label">Team B <span style="color:#ef4444;">*</span></label>${teamBInput}</div>
+    <div class="f-group">
+      <label class="f-label">Round / Stage <span style="color:#ef4444;">*</span></label>
+      <select class="f-select" id="newMatchRound" onchange="toggleCustomRound(this)">
+        ${allRounds.map(r=>`<option value="${r}">${r}</option>`).join('')}
+        <option value="__custom__">✏️ Custom…</option>
+      </select>
+    </div>
+    <div class="f-group" id="customRoundWrap" style="display:none;">
+      <label class="f-label">Custom Round Name</label>
+      <input class="f-input" id="newMatchRoundCustom" type="text" placeholder="e.g. Playoff Round 1" />
+    </div>
+    <div class="f-grid">
+      <div class="f-group"><label class="f-label">Date</label><input class="f-input" id="newMatchDate" type="date" /></div>
+      <div class="f-group"><label class="f-label">Time</label><input class="f-input" id="newMatchTime" type="time" /></div>
+    </div>
+    <div class="f-group">
+      <label class="f-label">Venue</label>
+      <input class="f-input" id="newMatchVenue" type="text" value="${t.venue||''}" placeholder="e.g. Chinnaswamy Stadium" />
+    </div>
+    <button class="btn-primary" onclick="submitAddMatch(false)">✅ Save Match</button>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#1f2937,#374151);color:#e5e7eb;margin-top:8px;" onclick="submitAddMatch(true)">+ Save & Add Another</button>
+    <button class="btn-secondary" onclick="closeCreate()">Cancel</button>
+  `;
+}
+
+function toggleCustomRound(sel) {
+  document.getElementById('customRoundWrap').style.display = sel.value === '__custom__' ? '' : 'none';
+}
+
+function submitAddMatch(addAnother) {
+  const t = currentTournament;
+  const teamA = document.getElementById('newMatchTeamA').value.trim();
+  const teamB = document.getElementById('newMatchTeamB').value.trim();
+  const roundSel = document.getElementById('newMatchRound').value;
+  const round = roundSel === '__custom__'
+    ? (document.getElementById('newMatchRoundCustom').value.trim() || 'Custom')
+    : roundSel;
+  const date  = document.getElementById('newMatchDate').value;
+  const time  = document.getElementById('newMatchTime').value;
+  const venue = document.getElementById('newMatchVenue').value.trim();
+
+  if (!teamA || !teamB) {
+    showToast('⚠️ Please fill in both teams');
+    return;
+  }
+  if (teamA === teamB) {
+    showToast('⚠️ Team A and Team B can\'t be the same');
+    return;
+  }
+  if (!t.matches) t.matches = [];
+  const newId = t.matches.length ? Math.max(...t.matches.map(m=>m.id||0)) + 1 : 1;
+  t.matches.push({
+    id: newId, teamA, teamB, round,
+    date: date ? (time ? date + ' · ' + time : date) : '',
+    venue, status: 'upcoming', scoreA: null, scoreB: null, result: null, liveNote: null
+  });
+  t.totalMatches = t.matches.length;
+  // Unlock the schedule if manually adding (schedule is no longer purely auto-generated)
+  // t.scheduleLocked stays as-is — admin added manually on top
+
+  if (addAnother) {
+    showToast('✅ Match added! Add another.');
+    openAddMatch(true);
+  } else {
+    closeCreate();
+    currentDetailTab = 'matches';
+    setTimeout(() => { showToast('✅ Match added!'); renderTournamentDetail(); }, 350);
+  }
+}
+
+/* ══════════════════════════════════════════
+   DASHBOARD → TOURNAMENT NAVIGATION
+══════════════════════════════════════════ */
+function openMatchTournament(tournamentName) {
+  const all = TOURNAMENTS_DATA[sport];
+  const idx = all.findIndex(t => t.name === tournamentName);
+  if (idx !== -1) {
+    openTournamentDetail(idx);
+  } else {
+    showToast('Tournament not found for current sport');
+  }
+}
+</script>
+</body>
+</html>

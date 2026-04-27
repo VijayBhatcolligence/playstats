@@ -1,0 +1,59 @@
+name: playstats
+description: "PlayStats — Tournament management and live scoring"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # GraphQL
+  graphql_flutter: ^5.2.0-beta.7
+
+  # Firebase
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.4
+  firebase_messaging: ^15.2.4
+
+  # Storage & Offline
+  flutter_secure_storage: ^9.2.4
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Network
+  connectivity_plus: ^6.1.4
+  http: ^1.4.0
+
+  # UI
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+  google_fonts: ^6.2.1
+
+  # Utilities
+  intl: ^0.19.0
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_icon.png"
+  min_sdk_android: 23
+  adaptive_icon_background: "#111827"
+  adaptive_icon_foreground: "assets/app_icon.png"
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,31 @@
+SDK setup and configuration
+Need to reconfigure the Firebase SDKs for your app? Revisit the SDK setup instructions or just download the configuration file containing keys and identifiers for your app.
+App ID
+1:147579379404:android:72cb2489ce14f916c92c69
+App nickname
+PlayStats
+Package name
+com.playstats.app
+SHA certificate fingerprints
+
+
+IOS
+SDK setup and configuration
+Need to reconfigure the Firebase SDKs for your app? Revisit the SDK setup instructions or just download the configuration file containing keys and identifiers for your app.
+App ID
+1:147579379404:ios:0e8207d1471e1b8bc92c69
+Encoded app ID
+app-1-147579379404-ios-0e8207d1471e1b8bc92c69
+App nickname
+playstats
+Bundle ID
+com.playstats.app
+App Store ID
+
+Add an App Store ID
+Team ID
+
+Add a Team ID
+
+
+hasura admin secret :- admin_123
